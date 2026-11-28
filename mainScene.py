@@ -49,12 +49,12 @@ endTurntle.goto(600, 0)
 player1StackTurtle = trtl.Turtle()
 player1StackTurtle.speed(0)
 player1StackTurtle.penup()
-player1StackTurtle.goto(-200, -10)
+player1StackTurtle.goto(data.stackTurtlePositionP1, -10)
 
 player2StackTurtle = trtl.Turtle()
 player2StackTurtle.speed(0)
 player2StackTurtle.penup()
-player2StackTurtle.goto(200, -10)
+player2StackTurtle.goto(data.stackTurtlePositionP1 + 50, -10)
 
 # create black screen loading turtle
 
@@ -67,12 +67,21 @@ def updateStack():
 
 
 def changeTurn(x,y):
+
+  # change background and position of stack turtles
+
   if data.playerTurn == 1:
     data.playerTurn = 2
     sceneTurtle.shape(data.bgPlay2)
+    player2StackTurtle.goto(data.stackTurtlePositionP2, -10)
+    player1StackTurtle.goto(data.stackTurtlePositionP2 - 50, -10)
   else:
     data.playerTurn = 1
     sceneTurtle.shape(data.bgPlay1)
+    player1StackTurtle.goto(data.stackTurtlePositionP1, -10)
+    player2StackTurtle.goto(data.stackTurtlePositionP1 - 50, -10)
+  # change current player
+
   if data.currentPlayer == 1:
     data.currentPlayer = 2
   elif data.currentPlayer == 2:

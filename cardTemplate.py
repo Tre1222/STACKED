@@ -5,27 +5,34 @@ import data
 
 
 def cardToHand(card):
+    xOffset = 50
+    y = -300
+
     if data.currentPlayer == 1:
         
         data.p1Hand.append(card)
         if len(data.p1Hand) % 2 == 0:
-            card[3].goto(-50 * len(data.p1Hand), -200)
+            card[3].goto(-xOffset * len(data.p1Hand), y)
         else:
-            card[3].goto(50 * len(data.p1Hand), -200)
+            card[3].goto(xOffset * len(data.p1Hand), y)
     
     elif data.currentPlayer == 2:
         
         data.p2Hand.append(card)
         if len(data.p2Hand) % 2 == 0:
-            card[3].goto(-50 * len(data.p2Hand), -200)
+            card[3].goto(-xOffset * len(data.p2Hand), y)
         else:
-            card[3].goto(50 * len(data.p2Hand), -200)
+            card[3].goto(xOffset * len(data.p2Hand), y)
     
 
-
-
 def cardToStack(card):
-    card[3].goto(data.cardStackPosition)
+    pass
+
+def getCardStackPosition(card):
+    if data.currentPlayer == 1:
+        card.goto(data.cardStackPositionP1)
+    elif data.currentPlayer == 2:
+        card.goto(data.cardStackPositionP2)
 
 def createCard(name):
     card_stats = data.getCardStats(name)
@@ -37,7 +44,7 @@ def createCard(name):
     card.hideturtle()
     card.shape(card_image)
     card.penup()
-    card.goto(data.cardStackPosition)
+    getCardStackPosition(card)
     card.showturtle()
 
 

@@ -30,7 +30,14 @@ currentCard = ""
 previousCard = ""
 
 
-cardStackPosition = (-200, -10)
+cardStackPositionP1 = (-200, -10)
+
+cardStackPositionP2 = (200, 200)
+
+# positions for score/stack turtles depending on player turn
+
+stackTurtlePositionP1 = 200
+stackTurtlePositionP2 = -200
 
 # ------------ card stats ------------
 
@@ -46,15 +53,15 @@ def getCardStats(name):
     elif name == "rocket":
         value = 12
         life_span = 9
-        card_image = "cardBack.gif"
+        card_image = "cardVal1NoBg.gif"
     elif name == "rabbit":
         value = 11
         life_span = 8
-        card_image = "cardBack.gif"
+        card_image = "cardVal1NoBg.gif"
     elif name == "gambler":
         value = 1
         life_span = 7
-        card_image = "cardBack.gif"
+        card_image = "cardVal1NoBg.gif"
     elif name == "val1":
         value = 2
         life_span = 6
