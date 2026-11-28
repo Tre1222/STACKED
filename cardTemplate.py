@@ -3,31 +3,30 @@ import turtle as trtl
 import data
 
 
-
-def cardToHand(card):
+def _arrangeHand(hand):
     xOffset = 70
     y = -300
+    firstX = -xOffset * (len(hand) - 1) / 2
 
+    index = 0
+    for card in hand:
+        card[3].goto(firstX + xOffset * index, y)
+        index += 1
+
+
+
+def cardToHand(card):
     if data.currentPlayer == 1:
-        
         data.p1Hand.append(card)
-        if len(data.p1Hand) % 2 == 0:
-            card[3].goto(-xOffset * (len(data.p1Hand)-1), y)
-        else:
-            card[3].goto(xOffset * (len(data.p1Hand)), y)
-    
+        _arrangeHand(data.p1Hand)
     elif data.currentPlayer == 2:
-        
         data.p2Hand.append(card)
-        if len(data.p2Hand) % 2 == 0:
-            card[3].goto(-xOffset * (len(data.p2Hand)-1), y)
-        else:
-            card[3].goto(xOffset * (len(data.p2Hand)), y)
-    
+        _arrangeHand(data.p2Hand)
 
 
 def cardToStack(card):
-    pass
+    card[3].goto(0,0)
+    card[3].hideturtle()
 
 def getCardStackPosition(card):
     if data.currentPlayer == 1:
@@ -48,22 +47,10 @@ def createCard(name):
     getCardStackPosition(card)
     card.showturtle()
 
-    cardStats = [value, life_span, card_image, card]
+    cardStats = [value, life_span, card_image, card, name]
 
     return cardStats
 
-
-
-
-    
-
-def playCard(card, x, y):
-
-    if card[0] == "thief":
-        pass
-    elif card[0] == "rocket":
-        pass
-    elif card[0] == "jack":
-        pass
-    elif card[0] == "gambler":
-        pass
+def fixCardStack():
+    _arrangeHand(data.p1Hand)
+    _arrangeHand(data.p2Hand)

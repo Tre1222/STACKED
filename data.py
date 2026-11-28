@@ -40,7 +40,7 @@ stackTurtlePositionP1 = 200
 stackTurtlePositionP2 = -200
 
 # ------------ card stats ------------
-
+#get the stats for a card based on its name
 def getCardStats(name):
     value = 0
     life_span = 0
@@ -88,8 +88,6 @@ def getCardStats(name):
 
 
 def cardAbility(card):
-    from mainScene import updateStack
-
     if card[0] == "thief":
        if currentPlayer == 1:
            randomCard = random.choice(cardNames)
@@ -117,4 +115,3 @@ def cardAbility(card):
         pass
     else:
         pass
-    updateStack()
