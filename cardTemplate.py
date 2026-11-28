@@ -5,24 +5,24 @@ import data
 
 
 def cardToHand(card):
-    xOffset = 50
+    xOffset = 70
     y = -300
 
     if data.currentPlayer == 1:
         
         data.p1Hand.append(card)
         if len(data.p1Hand) % 2 == 0:
-            card[3].goto(-xOffset * len(data.p1Hand), y)
+            card[3].goto(-xOffset * (len(data.p1Hand)-1), y)
         else:
-            card[3].goto(xOffset * len(data.p1Hand), y)
+            card[3].goto(xOffset * (len(data.p1Hand)), y)
     
     elif data.currentPlayer == 2:
         
         data.p2Hand.append(card)
         if len(data.p2Hand) % 2 == 0:
-            card[3].goto(-xOffset * len(data.p2Hand), y)
+            card[3].goto(-xOffset * (len(data.p2Hand)-1), y)
         else:
-            card[3].goto(xOffset * len(data.p2Hand), y)
+            card[3].goto(xOffset * (len(data.p2Hand)), y)
     
 
 def cardToStack(card):
