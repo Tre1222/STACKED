@@ -24,8 +24,7 @@ def cardToHand(card):
         else:
             card[3].goto(xOffset * (len(data.p2Hand)), y)
     
-def playCard(cardStats, x, y):
-    print(cardStats[0])
+
 
 def cardToStack(card):
     pass
