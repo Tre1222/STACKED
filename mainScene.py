@@ -24,11 +24,6 @@ wn.addshape("cardVal2NoBg.gif")
 wn.addshape("cardVal3NoBg.gif")
 wn.addshape("cardVal4NoBg.gif")
 wn.addshape("cardVal5NoBg.gif")
-wn.addshape("cardVal6NoBg.gif")
-wn.addshape("cardVal7NoBg.gif")
-wn.addshape("cardVal8NoBg.gif")
-wn.addshape("cardVal9NoBg.gif")
-wn.addshape("cardVal10NoBg.gif")
 wn.addshape("cardTheif.gif")
 # create scene maker turtle
 

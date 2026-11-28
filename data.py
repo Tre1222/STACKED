@@ -9,7 +9,7 @@ bgPlay1 = "play1Bg.gif"
 bgPlay2 = "play2Bg.gif"
 endTurn = "endTurn.gif"
 # ------------- card names -------------
-cardNames = ["thief", "rocket", "rabbit", "gambler", "val1", "val2", "val3", "val4", "val5", "val6", "val7", "val8", "val9", "val10"]
+cardNames = ["thief", "rocket", "rabbit", "gambler", "val1", "val2", "val3", "val4"]
 # ------------- turn info -------------
 turnTaken = False
 #1 is player 1, 2 is player 2
@@ -78,26 +78,6 @@ def getCardStats(name):
         value = 5
         life_span = 3
         card_image = "cardVal4NoBg.gif"
-    elif name == "val5":
-        value = 6
-        life_span = 2
-        card_image = "cardVal5NoBg.gif"
-    elif name == "val6":
-        value = 7
-        life_span = 1
-        card_image = "cardVal6NoBg.gif"
-    elif name == "val7":
-        value = 8
-        life_span = 0
-        card_image = "cardVal7NoBg.gif"
-    elif name == "val8":
-        value = 9
-        life_span = -1
-        card_image = "cardVal8NoBg.gif"
-    elif name == "val9":
-        value = 10
-        life_span = -2
-        card_image = "cardVal9NoBg.gif"
     elif name == "val10":
         value = 11
         life_span = -3
