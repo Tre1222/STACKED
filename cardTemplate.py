@@ -4,9 +4,11 @@ import data
 
 
 def _arrangeHand(hand):
-    xOffset = 70
+    # Space a player's cards evenly along the bottom of the screen.
+    xOffset = -70
     y = -300
-    firstX = -xOffset * (len(hand) - 1) / 2
+    # Start far enough from the center to keep the whole hand centered.
+    firstX = xOffset * (len(hand) - 1) / 2
 
     index = 0
     for card in hand:
@@ -14,8 +16,8 @@ def _arrangeHand(hand):
         index += 1
 
 
-
 def cardToHand(card):
+    # Add a card to the current player's hand and reposition that hand.
     if data.currentPlayer == 1:
         data.p1Hand.append(card)
         _arrangeHand(data.p1Hand)
@@ -25,16 +27,21 @@ def cardToHand(card):
 
 
 def cardToStack(card):
-    card[3].goto(0,0)
+    # Move a played card to the middle of the table and hide it.
+    card[3].goto(0, 0)
     card[3].hideturtle()
 
+
 def getCardStackPosition(card):
+    # Move a new card to the current player's draw pile.
     if data.currentPlayer == 1:
         card.goto(data.cardStackPositionP1)
     elif data.currentPlayer == 2:
         card.goto(data.cardStackPositionP2)
 
+
 def createCard(name):
+    # Build a turtle for a card and return its stats with the turtle.
     card_stats = data.getCardStats(name)
     value = card_stats[0]
     life_span = card_stats[1]
@@ -47,10 +54,12 @@ def createCard(name):
     getCardStackPosition(card)
     card.showturtle()
 
+    # Keep the card data and its turtle together for the other game functions.
     cardStats = [value, life_span, card_image, card, name]
-
     return cardStats
 
+
 def fixCardStack():
+    # Reposition both players' hands.
     _arrangeHand(data.p1Hand)
     _arrangeHand(data.p2Hand)

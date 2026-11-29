@@ -1,21 +1,14 @@
+import random as rnd
 import turtle as trtl
 
-
-import data
 import cardTemplate as card
-import random as rnd
+import data
 
-# variables
-
-
-
-
-# prepare screen
-
+# Set up the game window.
 wn = trtl.Screen()
 wn.setup(width=0.85, height=1.0)
 
-#--- images ---#
+# Register the image files before using them as turtle shapes.
 wn.addshape(data.bgPlay1)
 wn.addshape(data.bgPlay2)
 wn.addshape(data.endTurn)
@@ -26,37 +19,34 @@ wn.addshape("cardVal4NoBg.gif")
 wn.addshape("cardVal5NoBg.gif")
 wn.addshape("cardTheif.gif")
 
-#--- Turtles ---#
-
+# Create the background turtle.
 sceneTurtle = trtl.Turtle()
 sceneTurtle.speed(0)
 sceneTurtle.shape(data.bgPlay1)
 sceneTurtle.penup()
 sceneTurtle.goto(0, 150)
 
+# Create the button used to end the current turn.
 endTurntle = trtl.Turtle()
 endTurntle.speed(0)
 endTurntle.shape(data.endTurn)
 endTurntle.penup()
 endTurntle.goto(600, 0)
 
+# These turtles display each player's stack total.
 player1StackTurtle = trtl.Turtle()
 player1StackTurtle.speed(0)
 player1StackTurtle.penup()
 player1StackTurtle.goto(data.stackTurtlePositionP1, -10)
+
 player2StackTurtle = trtl.Turtle()
 player2StackTurtle.speed(0)
 player2StackTurtle.penup()
 player2StackTurtle.goto(data.stackTurtlePositionP1, 10)
 
 
-
-# create end turn turtle
-# create black screen loading turtle
-
-
-#--- Functions ---#
 def updateStack():
+    # Redraw both players' current stack totals.
     player1StackTurtle.clear()
     player2StackTurtle.clear()
     player1StackTurtle.write(f"Player 1 Stack: {data.p1Stack}", font=("Arial", 16, "normal"))
@@ -64,10 +54,12 @@ def updateStack():
 
 
 def playCard(cardStats, x, y):
+    # Play a clicked card if it is valid for the current turn.
     playableCards = ("val1", "val2", "val3", "val4")
     if data.turnTaken or cardStats[4] not in playableCards:
         return
 
+    # Find the hand belonging to the active player.
     if data.currentPlayer == 1:
         hand = data.p1Hand
     elif data.currentPlayer == 2:
@@ -78,6 +70,7 @@ def playCard(cardStats, x, y):
     if cardStats not in hand:
         return
 
+    # Remove the card, add its value to the player's stack, and refresh the view.
     data.turnTaken = True
     hand.remove(cardStats)
     if data.currentPlayer == 1:
@@ -89,45 +82,51 @@ def playCard(cardStats, x, y):
     card.fixCardStack()
     updateStack()
 
-def changeTurn(x,y):
+def changeTurn(x, y):
+    # Switch players, update the scene, and show the new player's hand.
+    # Swap the background and move the stack totals to the other side.
+    if data.playerTurn == 1:
+        data.playerTurn = 2
+        sceneTurtle.shape(data.bgPlay2)
+        player2StackTurtle.goto(data.stackTurtlePositionP2, 10)
+        player1StackTurtle.goto(data.stackTurtlePositionP2, -10)
+    else:
+        data.playerTurn = 1
+        sceneTurtle.shape(data.bgPlay1)
+        player1StackTurtle.goto(data.stackTurtlePositionP1, -10)
+        player2StackTurtle.goto(data.stackTurtlePositionP1, 10)
 
-  #change the background and position of stack turtles
-  if data.playerTurn == 1:
-    data.playerTurn = 2
-    sceneTurtle.shape(data.bgPlay2)
-    player2StackTurtle.goto(data.stackTurtlePositionP2, 10)
-    player1StackTurtle.goto(data.stackTurtlePositionP2, -10)
-  else:
-    data.playerTurn = 1
-    sceneTurtle.shape(data.bgPlay1)
-    player1StackTurtle.goto(data.stackTurtlePositionP1, -10)
-    player2StackTurtle.goto(data.stackTurtlePositionP1, 10)
-  #change the current player
-  if data.currentPlayer == 1:
-    data.currentPlayer = 2
-  elif data.currentPlayer == 2:
-    data.currentPlayer = 1
-  #show the current player's cards and hide the other player's cards
-  if data.currentPlayer == 1:
-     for card in data.p2Hand:
-        card[3].hideturtle()
-     for card in data.p1Hand:
-        card[3].showturtle()
-  elif data.currentPlayer == 2:
-     for card in data.p2Hand:
-        card[3].showturtle()
-     for card in data.p1Hand:
-        card[3].hideturtle()
-  #so you dont do multiple actions at once
-  data.turnTaken = False
-  updateStack()
-def drawCard(x,y):
-    #so you dont do multiple actions at once
+    # Switch which player's hand is active.
+    if data.currentPlayer == 1:
+        data.currentPlayer = 2
+    elif data.currentPlayer == 2:
+        data.currentPlayer = 1
+
+    # Keep the inactive hand hidden.
+    if data.currentPlayer == 1:
+        for card in data.p2Hand:
+            card[3].hideturtle()
+        for card in data.p1Hand:
+            card[3].showturtle()
+    elif data.currentPlayer == 2:
+        for card in data.p2Hand:
+            card[3].showturtle()
+        for card in data.p1Hand:
+            card[3].hideturtle()
+
+    # Let the next player take an action and redraw the totals.
+    data.turnTaken = False
+    updateStack()
+
+
+def drawCard(x, y):
+    # Draw a random card into the current player's hand.
+    # A player can only take one action during their turn.
     if data.turnTaken:
         return
     data.turnTaken = True
-    
-    #choose a random card and add it to the current player's hand
+
+    # Create the card, add it to the hand, and connect its click to playCard.
     cardName = rnd.choice(data.cardNames)
     cardToDraw = card.createCard(cardName)
     card.cardToHand(cardToDraw)
@@ -137,11 +136,11 @@ def drawCard(x,y):
 
     cardToDraw[3].onclick(handleCardClick)
 
-#-- event handlers --#
+
+# Connect mouse and keyboard input to the game actions.
 endTurntle.onclick(changeTurn)
 sceneTurtle.onclick(drawCard)
 wn.onkey(card.fixCardStack, "space")
 wn.listen()
-
 
 wn.mainloop()
