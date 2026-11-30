@@ -39,23 +39,78 @@ player1StackTurtle.speed(0)
 player1StackTurtle.penup()
 player1StackTurtle.goto(data.stackTurtlePositionP1, -10)
 
+
+
 player2StackTurtle = trtl.Turtle()
 player2StackTurtle.speed(0)
 player2StackTurtle.penup()
 player2StackTurtle.goto(data.stackTurtlePositionP1, 10)
 
 
+p1StackedBlocksData = [[10,10]]
+p2StackedBlocksData = [[10,10]]
+
+def makeRectangleBlock(turtle, width, height ):
+    turtle.pendown()
+    turtle.fillcolor("white")
+    turtle.begin_fill()
+    turtle.setheading(90)
+    for i in range(5):
+        if i % 2 == 0:
+            turtle.forward(height)
+        else:
+            turtle.forward(width)
+        turtle.right(90)
+    turtle.end_fill()
+    turtle.penup()
+    
 def updateStack():
     # Redraw both players' current stack totals.
     player1StackTurtle.clear()
     player2StackTurtle.clear()
-    player1StackTurtle.write(f"Player 1 Stack: {data.p1Stack}", font=("Arial", 16, "normal"))
-    player2StackTurtle.write(f"Player 2 Stack: {data.p2Stack}", font=("Arial", 16, "normal"))
+    copyOfP1Stack = p1StackedBlocksData
+    copyOfP2Stack = p2StackedBlocksData
+    while len(copyOfP1Stack) > data.p1Stack:
+        index = 0
+        makeRectangleBlock(player1StackTurtle, p1StackedBlocksData[index][0], p1StackedBlocksData[index][1])
+        index += 1
+        copyOfP1Stack.pop(0)
+    
+    while len(copyOfP2Stack) > data.p2Stack:
+        index = 0
+        makeRectangleBlock(player2StackTurtle, p2StackedBlocksData[index][0], p2StackedBlocksData[index][1])
+        index += 1
+        copyOfP2Stack.pop(0)
 
+    
+    
+    
+    
+    for i in range(data.p1Stack):
+        if p1StackedBlocksData[i] is None:
+            randomWidth = rnd.randint(20, 100)
+            randomHeight = rnd.randint(20, 100)
+            makeRectangleBlock(player1StackTurtle, randomWidth, randomHeight)
+            p1StackedBlocksData.append([randomWidth, randomHeight])
+        else:
+            #we do [i][0] and [i][1] because we are passing in a list of lists, where each inner list contains the width and height of the block
+            makeRectangleBlock(player1StackTurtle, p1StackedBlocksData[i][0], p1StackedBlocksData[i][1])
+    for i in range(data.p2Stack):
+        if p2StackedBlocksData[i] is None:
+            randomWidth = rnd.randint(20, 100)
+            randomHeight = rnd.randint(20, 100)
+            makeRectangleBlock(player2StackTurtle, randomWidth, randomHeight)
+            p2StackedBlocksData.append([randomWidth, randomHeight])
+        else:
+            #we do [i][0] and [i][1] because we are passing in a list of lists, where each inner list contains the width and height of the block
+            makeRectangleBlock(player2StackTurtle, p2StackedBlocksData[i][0], p2StackedBlocksData[i][1])
+
+
+updateStack()
 
 def playCard(cardStats, x, y):
     # Play a clicked card if it is valid for the current turn.
-    playableCards = ("val1", "val2", "val3", "val4")
+    playableCards = ("val1", "val2", "val3", "val4", "val5")
     if data.turnTaken or cardStats[4] not in playableCards:
         return
 
@@ -64,13 +119,12 @@ def playCard(cardStats, x, y):
         hand = data.p1Hand
     elif data.currentPlayer == 2:
         hand = data.p2Hand
-    else:
-        return
 
+    #if the card isnt in the hand then return
     if cardStats not in hand:
         return
 
-    # Remove the card, add its value to the player's stack, and refresh the view.
+    # Remove the card add its value to the players stack and refresh the view.
     data.turnTaken = True
     hand.remove(cardStats)
     if data.currentPlayer == 1:
@@ -136,7 +190,13 @@ def drawCard(x, y):
 
     cardToDraw[3].onclick(handleCardClick)
 
-
+def startGame():
+    for i in range(6):
+        drawCard(0,0)
+        data.turnTaken = False
+        changeTurn(0,0)
+        
+startGame()
 # Connect mouse and keyboard input to the game actions.
 endTurntle.onclick(changeTurn)
 sceneTurtle.onclick(drawCard)

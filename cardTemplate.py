@@ -3,12 +3,12 @@ import turtle as trtl
 import data
 
 
-def _arrangeHand(hand):
+def arrangeHand(hand):
     # Space a player's cards evenly along the bottom of the screen.
-    xOffset = -70
+    xOffset = 70
     y = -300
     # Start far enough from the center to keep the whole hand centered.
-    firstX = xOffset * (len(hand) - 1) / 2
+    firstX = -xOffset * (len(hand) - 1) / 2
 
     index = 0
     for card in hand:
@@ -20,10 +20,10 @@ def cardToHand(card):
     # Add a card to the current player's hand and reposition that hand.
     if data.currentPlayer == 1:
         data.p1Hand.append(card)
-        _arrangeHand(data.p1Hand)
+        arrangeHand(data.p1Hand)
     elif data.currentPlayer == 2:
         data.p2Hand.append(card)
-        _arrangeHand(data.p2Hand)
+        arrangeHand(data.p2Hand)
 
 
 def cardToStack(card):
@@ -42,6 +42,8 @@ def getCardStackPosition(card):
 
 def createCard(name):
     # Build a turtle for a card and return its stats with the turtle.
+    
+    
     card_stats = data.getCardStats(name)
     value = card_stats[0]
     life_span = card_stats[1]
@@ -61,5 +63,5 @@ def createCard(name):
 
 def fixCardStack():
     # Reposition both players' hands.
-    _arrangeHand(data.p1Hand)
-    _arrangeHand(data.p2Hand)
+    arrangeHand(data.p1Hand)
+    arrangeHand(data.p2Hand)

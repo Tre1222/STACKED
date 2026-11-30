@@ -9,7 +9,7 @@ bgPlay2 = "play2Bg.gif"
 endTurn = "endTurn.gif"
 
 # Cards that can be drawn from the deck.
-cardNames = ["thief", "rocket", "rabbit", "gambler", "val1", "val2", "val3", "val4"]
+cardNames = ["thief", "rocket", "rabbit", "gambler", "val1", "val2", "val3", "val4", "val5"]
 
 # Shared turn and player state.
 turnTaken = False
@@ -39,49 +39,27 @@ stackTurtlePositionP2 = -200
 
 def getCardStats(name):
     # Return a card's value, lifespan, and image file.
-    value = 0
-    life_span = 0
-    card_image = ""
+    namesOfCards = ["thief", "rocket", "rabbit", "gambler", "val1", "val2", "val3", "val4", "val5"]
+    valueOfCards = [13, 12, 11, 1, 2, 3, 4, 4, 5]
+    lifeSpanOfCards = [10, 9, 8, 7, 6, 5, 4, 3, 2]
+    imageOfCards = [
+        "cardTheif.gif",
+        "cardVal1NoBg.gif",
+        "cardVal1NoBg.gif",
+        "cardVal1NoBg.gif",
+        "cardVal1NoBg.gif",
+        "cardVal2NoBg.gif",
+        "cardVal3NoBg.gif",
+        "cardVal4NoBg.gif",
+        "cardVal5NoBg.gif",
+    ]
+    
+    if name not in namesOfCards:
+        print("not in list ", name)
+        return [0, 0, "cardVal1NoBg.gif"]
 
-    # Set the stats and picture associated with the selected card.
-    if name == "thief":
-        value = 13
-        life_span = 10
-        card_image = "cardTheif.gif"
-    elif name == "rocket":
-        value = 12
-        life_span = 9
-        card_image = "cardVal1NoBg.gif"
-    elif name == "rabbit":
-        value = 11
-        life_span = 8
-        card_image = "cardVal1NoBg.gif"
-    elif name == "gambler":
-        value = 1
-        life_span = 7
-        card_image = "cardVal1NoBg.gif"
-    elif name == "val1":
-        value = 2
-        life_span = 6
-        card_image = "cardVal1NoBg.gif"
-    elif name == "val2":
-        value = 3
-        life_span = 5
-        card_image = "cardVal2NoBg.gif"
-    elif name == "val3":
-        value = 4
-        life_span = 4
-        card_image = "cardVal3NoBg.gif"
-    elif name == "val4":
-        value = 5
-        life_span = 3
-        card_image = "cardVal4NoBg.gif"
-    elif name == "val10":
-        value = 11
-        life_span = -3
-        card_image = "cardVal10NoBg.gif"
-
-    return [value, life_span, card_image]
+    index = namesOfCards.index(name)
+    return [valueOfCards[index], lifeSpanOfCards[index], imageOfCards[index]]
 
 
 def cardAbility(card):
