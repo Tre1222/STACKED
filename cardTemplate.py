@@ -42,14 +42,14 @@ def getCardStackPosition(card):
 
 def createCard(name):
     # Build a turtle for a card and return its stats with the turtle.
-    
-    
+
     card_stats = data.getCardStats(name)
     value = card_stats[0]
     life_span = card_stats[1]
     card_image = card_stats[2]
 
     card = trtl.Turtle()
+    card.speed(7)
     card.hideturtle()
     card.shape(card_image)
     card.penup()

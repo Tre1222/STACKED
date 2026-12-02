@@ -4,6 +4,8 @@ import turtle as trtl
 import cardTemplate as card
 import data
 
+# --- Window and image setup ---
+
 # Set up the game window.
 wn = trtl.Screen()
 wn.setup(width=0.85, height=1.0)
@@ -37,18 +39,19 @@ endTurntle.goto(600, 0)
 player1StackTurtle = trtl.Turtle()
 player1StackTurtle.speed(0)
 player1StackTurtle.penup()
-player1StackTurtle.goto(data.stackTurtlePositionP1, -10)
+player1StackTurtle.goto(data.stackTurtlePositionP1, data.stackTurtleY)
+
 
 
 
 player2StackTurtle = trtl.Turtle()
 player2StackTurtle.speed(0)
 player2StackTurtle.penup()
-player2StackTurtle.goto(data.stackTurtlePositionP1, 10)
+player2StackTurtle.goto(data.stackTurtlePositionP1 + 40, data.stackTurtleY)
 
 
-p1StackedBlocksData = [[10,10]]
-p2StackedBlocksData = [[10,10]]
+p1StackedBlocksData = []
+p2StackedBlocksData = []
 
 def makeRectangleBlock(turtle, width, height ):
     turtle.pendown()
@@ -68,52 +71,39 @@ def updateStack():
     # Redraw both players' current stack totals.
     player1StackTurtle.clear()
     player2StackTurtle.clear()
-    copyOfP1Stack = p1StackedBlocksData
-    copyOfP2Stack = p2StackedBlocksData
-    while len(copyOfP1Stack) > data.p1Stack:
-        index = 0
-        makeRectangleBlock(player1StackTurtle, p1StackedBlocksData[index][0], p1StackedBlocksData[index][1])
-        index += 1
-        copyOfP1Stack.pop(0)
-    
-    while len(copyOfP2Stack) > data.p2Stack:
-        index = 0
-        makeRectangleBlock(player2StackTurtle, p2StackedBlocksData[index][0], p2StackedBlocksData[index][1])
-        index += 1
-        copyOfP2Stack.pop(0)
 
-    
-    
-    
-    
-    for i in range(data.p1Stack):
-        if p1StackedBlocksData[i] is None:
-            randomWidth = rnd.randint(20, 100)
-            randomHeight = rnd.randint(20, 100)
-            makeRectangleBlock(player1StackTurtle, randomWidth, randomHeight)
-            p1StackedBlocksData.append([randomWidth, randomHeight])
-        else:
-            #we do [i][0] and [i][1] because we are passing in a list of lists, where each inner list contains the width and height of the block
+    if data.playerTurn == 1:
+        player2StackTurtle.goto(data.stackTurtlePositionP1, data.stackTurtleY)
+        player1StackTurtle.goto(data.stackTurtlePositionP1 - 40, data.stackTurtleY)
+    else:
+        player1StackTurtle.goto(data.stackTurtlePositionP2, data.stackTurtleY)
+        player2StackTurtle.goto(data.stackTurtlePositionP2 + 40, data.stackTurtleY)
+
+    for i in range(data.p1Stack-len(p1StackedBlocksData)):
+        length = rnd.randint(50,100)
+        width = rnd.randint(50,100)
+        p1StackedBlocksData.append([length,width])
+
+    if len(p1StackedBlocksData) != 0:
+        for i in range(len(p1StackedBlocksData)):
             makeRectangleBlock(player1StackTurtle, p1StackedBlocksData[i][0], p1StackedBlocksData[i][1])
-    for i in range(data.p2Stack):
-        if p2StackedBlocksData[i] is None:
-            randomWidth = rnd.randint(20, 100)
-            randomHeight = rnd.randint(20, 100)
-            makeRectangleBlock(player2StackTurtle, randomWidth, randomHeight)
-            p2StackedBlocksData.append([randomWidth, randomHeight])
-        else:
-            #we do [i][0] and [i][1] because we are passing in a list of lists, where each inner list contains the width and height of the block
+
+    for i in range(data.p2Stack-len(p2StackedBlocksData)):
+        length = rnd.randint(50,100)
+        width = rnd.randint(50,100)
+        p2StackedBlocksData.append([length,width])
+    
+    if len(p2StackedBlocksData) != 0:
+        for i in range(len(p2StackedBlocksData)):
             makeRectangleBlock(player2StackTurtle, p2StackedBlocksData[i][0], p2StackedBlocksData[i][1])
-
-
-updateStack()
 
 def playCard(cardStats, x, y):
     # Play a clicked card if it is valid for the current turn.
-    playableCards = ("val1", "val2", "val3", "val4", "val5")
+    playableCards = data.playableCards
     if data.turnTaken or cardStats[4] not in playableCards:
         return
-
+    if cardStats[4] in data.specialCards:
+        data.cardAbility(cardStats[4])
     # Find the hand belonging to the active player.
     if data.currentPlayer == 1:
         hand = data.p1Hand
@@ -142,13 +132,13 @@ def changeTurn(x, y):
     if data.playerTurn == 1:
         data.playerTurn = 2
         sceneTurtle.shape(data.bgPlay2)
-        player2StackTurtle.goto(data.stackTurtlePositionP2, 10)
-        player1StackTurtle.goto(data.stackTurtlePositionP2, -10)
+        player2StackTurtle.goto(data.stackTurtlePositionP2, data.stackTurtleY)
+        player1StackTurtle.goto(data.stackTurtlePositionP2 - 40, data.stackTurtleY)
     else:
         data.playerTurn = 1
         sceneTurtle.shape(data.bgPlay1)
-        player1StackTurtle.goto(data.stackTurtlePositionP1, -10)
-        player2StackTurtle.goto(data.stackTurtlePositionP1, 10)
+        player1StackTurtle.goto(data.stackTurtlePositionP1, data.stackTurtleY)
+        player2StackTurtle.goto(data.stackTurtlePositionP1 + 40, data.stackTurtleY)
 
     # Switch which player's hand is active.
     if data.currentPlayer == 1:
@@ -167,10 +157,10 @@ def changeTurn(x, y):
             card[3].showturtle()
         for card in data.p1Hand:
             card[3].hideturtle()
+    updateStack()
 
     # Let the next player take an action and redraw the totals.
     data.turnTaken = False
-    updateStack()
 
 
 def drawCard(x, y):
