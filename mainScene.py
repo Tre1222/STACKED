@@ -14,11 +14,11 @@ wn.setup(width=0.85, height=1.0)
 wn.addshape(data.bgPlay1)
 wn.addshape(data.bgPlay2)
 wn.addshape(data.endTurn)
-wn.addshape("cardVal1NoBg.gif")
-wn.addshape("cardVal2NoBg.gif")
-wn.addshape("cardVal3NoBg.gif")
-wn.addshape("cardVal4NoBg.gif")
-wn.addshape("cardVal5NoBg.gif")
+wn.addshape("cardVal1.gif")
+wn.addshape("cardVal2.gif")
+wn.addshape("cardVal3.gif")
+wn.addshape("cardVal4.gif")
+wn.addshape("cardVal5.gif")
 wn.addshape("cardTheif.gif")
 
 # Create the background turtle.
@@ -113,6 +113,9 @@ def playCard(cardStats, x, y):
     #if the card isnt in the hand then return
     if cardStats not in hand:
         return
+
+    if cardStats in data.specialCards:
+        data.cardAbility(cardStats[4])
 
     # Remove the card add its value to the players stack and refresh the view.
     data.turnTaken = True

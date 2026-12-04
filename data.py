@@ -45,18 +45,18 @@ stackTurtleY = -40
 def getCardStats(name):
     # Return a card's value, lifespan, and image file.
     namesOfCards = ["thief", "rocket", "rabbit", "gambler", "val1", "val2", "val3", "val4", "val5"]
-    valueOfCards = [13, 12, 11, 1, 2, 3, 4, 4, 5]
+    valueOfCards = [0, 0, 0, 0, 2, 3, 4, 4, 5]
     lifeSpanOfCards = [10, 9, 8, 7, 6, 5, 4, 3, 2]
     imageOfCards = [
         "cardTheif.gif",
-        "cardVal1NoBg.gif",
-        "cardVal1NoBg.gif",
-        "cardVal1NoBg.gif",
-        "cardVal1NoBg.gif",
-        "cardVal2NoBg.gif",
-        "cardVal3NoBg.gif",
-        "cardVal4NoBg.gif",
-        "cardVal5NoBg.gif",
+        "cardVal1.gif",
+        "cardVal1.gif",
+        "cardVal1.gif",
+        "cardVal1.gif",
+        "cardVal2.gif",
+        "cardVal3.gif",
+        "cardVal4.gif",
+        "cardVal5.gif",
     ]
     
     if name not in namesOfCards:
@@ -68,27 +68,26 @@ def getCardStats(name):
 
 
 def cardAbility(card):
+    from cardTemplate import cardToHand
     #lets you use cardToHand without needing to do 
     #cardTemplate.cardToHand
     #Looks nicer in my opinion
     from cardTemplate import cardToHand
     # Apply the effect associated with a special card.
     if card[0] == "thief":
-        
-        amountToTake = 3
+
+        amountToTake = 2
         selectedCards = []
         specialCardFound = False
 
         if currentPlayer == 1:
-            oposition = 2
             opposingHand = p2Hand
             currentHand = p1Hand
         else:
-            opposition = 1
             opposingHand = p1Hand
             currentHand = p2Hand
         
-        if len(opposingHand) < 3:
+        if len(opposingHand) < amountToTake:
             amountToTake = len(opposingHand)
         
         for i in range(amountToTake):
@@ -99,24 +98,27 @@ def cardAbility(card):
                 break
             
             selectedCards.append(selectedCard)
-
-
-
+        
         if not specialCardFound:
-            for selectedCardTwo in selectedCards:
-                opposingHand.remove(selectedCardTwo)
-                cardToHand(selectedCardTwo)        
+            for _selectedCard in selectedCards:
+                opposingHand.remove(_selectedCard)
+                cardToHand(_selectedCard)  
         else:
-            for i in len(selectedCards):
-                selectedCards.pop(0)
-
+            selectedCards = []
+            amountToTake = 3
+    
+            if len(currentHand) < amountToTake:
+                amountToTake = len(currentHand)
+            
             for i in range(amountToTake):
                 selectedCard = random.choice()
                 selectedCards.append(selectedCard)
+            
+            for _selectedCard in selectedCard:
+                opposingHand.append(_selectedCard)
+                currentHand.remove(_selectedCard)
 
-            for selectedCardTwo in selectedCard:
-                opposingHand.append(selectedCardTwo)
-                currentHand.remove(selectedCardTwo)
+
         if currentPlayer == 1:
             p1Hand = currentHand
             p2Hand = opposingHand
@@ -125,7 +127,7 @@ def cardAbility(card):
             p1Hand = opposingHand
 
     elif card[0] == "rocket":
-        # A rocket takes three points from the other player's stack.
+        # A rocket lowers opponent score by 1 and draws a card.
         if currentPlayer == 1:
             p2Stack -= 3
         else:
