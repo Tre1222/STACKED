@@ -111,26 +111,16 @@ def playCard(cardStats, x, y):
     # Play a clicked card if it is valid for the current turn.
     if data.turnTaken or cardStats[4] not in data.playableCards:
         return
-    if cardStats[4] in data.specialCards:
-        data.cardAbility(cardStats[4])
     # Find the hand belonging to the active player.
     if data.currentPlayer == 1:
         hand = data.p1Hand
-    elif data.currentPlayer == 2:
+    else:
         hand = data.p2Hand
 
     #if the card isnt in the hand then return
     if cardStats not in hand:
         return
     print(cardStats[4])
-    if cardStats[4] in data.specialCards:
-        data.cardAbility(cardStats)
-
-    if data.currentPlayer == 1:
-        hand = data.p1Hand
-    elif data.currentPlayer == 2:
-        hand = data.p2Hand
-
     # Remove the card add its value to the players stack and refresh the view.
     data.turnTaken = True
     hand.remove(cardStats)
@@ -138,6 +128,9 @@ def playCard(cardStats, x, y):
         data.p1Stack += cardStats[0]
     else:
         data.p2Stack += cardStats[0]
+
+    if cardStats[4] in data.specialCards:
+        data.cardAbility(cardStats)
 
     card.cardToStack(cardStats)
     card.fixCardStack()
@@ -180,16 +173,19 @@ def changeTurn(x, y):
     data.turnTaken = False
 
 
-def drawCard(x, y):
+
+#override=False makes it default to false
+#if you dont pass in a variable when you call it
+def drawCard(cardToDraw, override=False):
     # Draw a random card into the current player's hand.
     # A player can only take one action during their turn.
-    if data.turnTaken:
-        return
-    data.turnTaken = True
+    if not override:
+        if data.turnTaken:
+            return
+        data.turnTaken = True
 
     # Create the card, add it to the hand, and connect its click to playCard.
-    cardName = rnd.choice(data.cardNames)
-    cardToDraw = card.createCard(cardName)
+
     card.cardToHand(cardToDraw)
 
     def handleCardClick(clickX, clickY):
@@ -197,16 +193,21 @@ def drawCard(x, y):
 
     cardToDraw[3].onclick(handleCardClick)
 
+def randomCard(x, y):
+    cardName = rnd.choice(data.cardNames)
+    cardToDraw = card.createCard(cardName)
+    drawCard(cardToDraw)
+
 def startGame():
     for i in range(6):
-        drawCard(0,0)
+        randomCard(0, 0)
         data.turnTaken = False
         changeTurn(0,0)
         
 startGame()
 # Connect mouse and keyboard input to the game actions.
 endTurntle.onclick(changeTurn)
-sceneTurtle.onclick(drawCard)
+sceneTurtle.onclick(randomCard)
 wn.onkey(card.fixCardStack, "space")
 wn.listen()
 

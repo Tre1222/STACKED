@@ -73,17 +73,15 @@ def cardAbility(card):
     global p1Hand
     global currentPlayer
     global specialCards
-
+    from mainScene import drawCard
     #lets you use cardToHand without needing to do 
     #cardTemplate.cardToHand
     #Looks nicer in my opinion
     # Apply the effect associated with a special card.
-    
+    name = 4
     if card[name] == "thief":
         print("made to ability")
         amountToTake = 2
-        selectedCards = []
-        specialCardFound = False
 
         if currentPlayer == 1:
             opposingHand = p2Hand
@@ -91,71 +89,63 @@ def cardAbility(card):
         else:
             opposingHand = p1Hand
             currentHand = p2Hand
-        print("player:",currentPlayer, "current hand:", currentHand, "opponent hand:", opposingHand)
+        print("player:",currentPlayer)
+        print("current hand:")
+        for i in currentHand:
+            print(i[name])
+        print("opponent hand:")
+        for i in opposingHand:
+            print(i[name])
 
-        if len(opposingHand) < amountToTake:
-            amountToTake = len(opposingHand)
-        print("amount to take")
-
-        i = 0
-        while i < amountToTake:
-            selectedCard = random.choice(opposingHand)
-
+        selectedCards = []
+        #.copy makes it so we can edit cardsToCheck without changing the original list
+        cardsToCheck = opposingHand.copy()
+        specialCardFound = False
+        while len(selectedCards) < amountToTake and cardsToCheck:
+            selectedCard = random.choice(cardsToCheck)
+            cardsToCheck.remove(selectedCard)
+            selectedCards.append(selectedCard)
             if selectedCard[name] in specialCards:
                 specialCardFound = True
-                print("found special card")
+                #leave while loop early
                 break
-            elif selectedCard in selectedCards: 
-                print("card already in selected cards, skipping...")
-                continue
-            else:
-                selectedCards.append(selectedCard)
-                print(selectedCard[name])
-                i += 1
 
         if not specialCardFound:
-            for _selectedCard in selectedCards:
-                opposingHand.remove(_selectedCard)
-                cardT.cardToHand(_selectedCard)
-            print("ran smoothly i think")
+            for selectedCard in selectedCards:
+                opposingHand.remove(selectedCard)
+                drawCard(selectedCard, True)
         else:
-            print("awh man we got a special :(")
-            selectedCards = []
+            print("Special card found, Taking 3 cards from current hand")
             amountToTake = 3
-    
-            if len(currentHand) < amountToTake:
-                amountToTake = len(currentHand)
+            selectedCards = []
+            cardsToGive = currentHand.copy()
+            while len(selectedCards) < amountToTake and cardsToGive:
+                selectedCard = random.choice(cardsToGive)
+                cardsToGive.remove(selectedCard)
+                selectedCards.append(selectedCard)
 
-            while i < amountToTake:
-                selectedCard = random.choice(opposingHand)
+            for selectedCard in selectedCards:
+                currentHand.remove(selectedCard)
+                opposingHand.append(selectedCard)
+        cardT.fixCardStack()
 
-                if selectedCard in selectedCards: 
-                    print("card already in selected cards, skipping...")
-                    continue
-                else:
-                    selectedCards.append(selectedCard)
-                    print(selectedCard[name])
-                    i += 1
-            
-            for _selectedCard in selectedCard:
-                opposingHand.append(_selectedCard)
-                currentHand.remove(_selectedCard)
+        print("player:",currentPlayer)
+        print("current hand:")
+        for i in currentHand:
+            print(i[name])
+        print("opponent hand:")
+        for i in opposingHand:
+            print(i[name])
 
+        
 
-        if currentPlayer == 1:
-            p1Hand = currentHand
-            p2Hand = opposingHand
-        else:
-            p2Hand = currentHand
-            p1Hand = opposingHand
-
-    elif card[4] == "rocket":
+    elif card[name] == "rocket":
         # A rocket lowers opponent score by 1 and draws a card.
         if currentPlayer == 1:
             p2Stack -= 3
         else:
             p1Stack -= 3
-    elif card[4] == "rabbit":
+    elif card[name] == "rabbit":
         # A rabbit when played if your opponent, has more cards, in his hand, then you.
         # lower your score by 2
         # else increase your score by 2
@@ -178,7 +168,8 @@ def cardAbility(card):
             currentStack = p2Stack
 
 
-    elif card[4] == "gambler":
+
+    elif card[name] == "gambler":
         # The gambler has no effect yet.
         pass
     else:
