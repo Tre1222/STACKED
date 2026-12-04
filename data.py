@@ -1,6 +1,6 @@
 import random
 
-import cardTemplate as card
+import cardTemplate as cardT
 import turtle as trtl
 
 # Image files used by the game window and cards.
@@ -41,11 +41,12 @@ stackTurtlePositionP2 = -200
 
 stackTurtleY = -40
 
-
+name = 4
+turtle = [3]
 def getCardStats(name):
     # Return a card's value, lifespan, and image file.
     namesOfCards = ["thief", "rocket", "rabbit", "gambler", "val1", "val2", "val3", "val4", "val5"]
-    valueOfCards = [0, 0, 0, 0, 2, 3, 4, 4, 5]
+    valueOfCards = [0, 0, 0, 0, 1, 2, 3, 4, 5]
     lifeSpanOfCards = [10, 9, 8, 7, 6, 5, 4, 3, 2]
     imageOfCards = [
         "cardTheif.gif",
@@ -68,14 +69,18 @@ def getCardStats(name):
 
 
 def cardAbility(card):
-    from cardTemplate import cardToHand
+    global p2Hand
+    global p1Hand
+    global currentPlayer
+    global specialCards
+
     #lets you use cardToHand without needing to do 
     #cardTemplate.cardToHand
     #Looks nicer in my opinion
-    from cardTemplate import cardToHand
     # Apply the effect associated with a special card.
-    if card[0] == "thief":
-
+    
+    if card[name] == "thief":
+        print("made to ability")
         amountToTake = 2
         selectedCards = []
         specialCardFound = False
@@ -86,33 +91,51 @@ def cardAbility(card):
         else:
             opposingHand = p1Hand
             currentHand = p2Hand
-        
+        print("player:",currentPlayer, "current hand:", currentHand, "opponent hand:", opposingHand)
+
         if len(opposingHand) < amountToTake:
             amountToTake = len(opposingHand)
-        
-        for i in range(amountToTake):
+        print("amount to take")
+
+        i = 0
+        while i < amountToTake:
             selectedCard = random.choice(opposingHand)
 
-            if selectedCard[4] in specialCards:
+            if selectedCard[name] in specialCards:
                 specialCardFound = True
+                print("found special card")
                 break
-            
-            selectedCards.append(selectedCard)
-        
+            elif selectedCard in selectedCards: 
+                print("card already in selected cards, skipping...")
+                continue
+            else:
+                selectedCards.append(selectedCard)
+                print(selectedCard[name])
+                i += 1
+
         if not specialCardFound:
             for _selectedCard in selectedCards:
                 opposingHand.remove(_selectedCard)
-                cardToHand(_selectedCard)  
+                cardT.cardToHand(_selectedCard)
+            print("ran smoothly i think")
         else:
+            print("awh man we got a special :(")
             selectedCards = []
             amountToTake = 3
     
             if len(currentHand) < amountToTake:
                 amountToTake = len(currentHand)
-            
-            for i in range(amountToTake):
-                selectedCard = random.choice()
-                selectedCards.append(selectedCard)
+
+            while i < amountToTake:
+                selectedCard = random.choice(opposingHand)
+
+                if selectedCard in selectedCards: 
+                    print("card already in selected cards, skipping...")
+                    continue
+                else:
+                    selectedCards.append(selectedCard)
+                    print(selectedCard[name])
+                    i += 1
             
             for _selectedCard in selectedCard:
                 opposingHand.append(_selectedCard)
@@ -126,19 +149,36 @@ def cardAbility(card):
             p2Hand = currentHand
             p1Hand = opposingHand
 
-    elif card[0] == "rocket":
+    elif card[4] == "rocket":
         # A rocket lowers opponent score by 1 and draws a card.
         if currentPlayer == 1:
             p2Stack -= 3
         else:
             p1Stack -= 3
-    elif card[0] == "rabbit":
-        # A rabbit adds three points to its player's stack.
+    elif card[4] == "rabbit":
+        # A rabbit when played if your opponent, has more cards, in his hand, then you.
+        # lower your score by 2
+        # else increase your score by 2
+
         if currentPlayer == 1:
-            p1Stack += 3
+            opposingHand = p2Hand
+            currentStack = p1Stack
         else:
-            p2Stack += 3
-    elif card[0] == "gambler":
+            opposingHand = p1Hand
+            currentStack = p2Stack
+
+        if len(opposingHand) > len(currentHand):
+            currentStack -= 2
+        elif len(currentStack) > len(opposingHand):
+            currentStack += 1
+
+        if currentPlayer == 1:
+            currentStack = p1Stack
+        else:
+            currentStack = p2Stack
+
+
+    elif card[4] == "gambler":
         # The gambler has no effect yet.
         pass
     else:

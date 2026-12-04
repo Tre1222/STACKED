@@ -54,16 +54,26 @@ p1StackedBlocksData = []
 p2StackedBlocksData = []
 
 def makeRectangleBlock(turtle, width, height ):
-    turtle.pendown()
     turtle.fillcolor("white")
+    turtle.setheading(0)
     turtle.begin_fill()
-    turtle.setheading(90)
-    for i in range(5):
-        if i % 2 == 0:
-            turtle.forward(height)
-        else:
+    turtle.pendown()
+
+    # starts in middle, so needs to go forward half the width at start and end 
+    turtle.forward(width/2)
+    turtle.left(90)
+    for i in range(3):
+        if i % 2 == 1:
             turtle.forward(width)
-        turtle.right(90)
+        else:
+            turtle.forward(height)
+        turtle.left(90)
+    turtle.forward(width/2)
+
+    # move it to the next box spot
+    turtle.penup()
+    turtle.sety(turtle.ycor() + height)
+
     turtle.end_fill()
     turtle.penup()
     
@@ -74,14 +84,14 @@ def updateStack():
 
     if data.playerTurn == 1:
         player2StackTurtle.goto(data.stackTurtlePositionP1, data.stackTurtleY)
-        player1StackTurtle.goto(data.stackTurtlePositionP1 - 40, data.stackTurtleY)
+        player1StackTurtle.goto(data.stackTurtlePositionP1 - 90, data.stackTurtleY)
     else:
         player1StackTurtle.goto(data.stackTurtlePositionP2, data.stackTurtleY)
-        player2StackTurtle.goto(data.stackTurtlePositionP2 + 40, data.stackTurtleY)
+        player2StackTurtle.goto(data.stackTurtlePositionP2 + 90, data.stackTurtleY)
 
     for i in range(data.p1Stack-len(p1StackedBlocksData)):
-        length = rnd.randint(50,100)
-        width = rnd.randint(50,100)
+        length = rnd.randint(50,80)
+        width = rnd.randint(25,40)
         p1StackedBlocksData.append([length,width])
 
     if len(p1StackedBlocksData) != 0:
@@ -89,8 +99,8 @@ def updateStack():
             makeRectangleBlock(player1StackTurtle, p1StackedBlocksData[i][0], p1StackedBlocksData[i][1])
 
     for i in range(data.p2Stack-len(p2StackedBlocksData)):
-        length = rnd.randint(50,100)
-        width = rnd.randint(50,100)
+        length = rnd.randint(50,80)
+        width = rnd.randint(25,40)
         p2StackedBlocksData.append([length,width])
     
     if len(p2StackedBlocksData) != 0:
@@ -99,8 +109,7 @@ def updateStack():
 
 def playCard(cardStats, x, y):
     # Play a clicked card if it is valid for the current turn.
-    playableCards = data.playableCards
-    if data.turnTaken or cardStats[4] not in playableCards:
+    if data.turnTaken or cardStats[4] not in data.playableCards:
         return
     if cardStats[4] in data.specialCards:
         data.cardAbility(cardStats[4])
@@ -113,9 +122,14 @@ def playCard(cardStats, x, y):
     #if the card isnt in the hand then return
     if cardStats not in hand:
         return
+    print(cardStats[4])
+    if cardStats[4] in data.specialCards:
+        data.cardAbility(cardStats)
 
-    if cardStats in data.specialCards:
-        data.cardAbility(cardStats[4])
+    if data.currentPlayer == 1:
+        hand = data.p1Hand
+    elif data.currentPlayer == 2:
+        hand = data.p2Hand
 
     # Remove the card add its value to the players stack and refresh the view.
     data.turnTaken = True
@@ -136,12 +150,12 @@ def changeTurn(x, y):
         data.playerTurn = 2
         sceneTurtle.shape(data.bgPlay2)
         player2StackTurtle.goto(data.stackTurtlePositionP2, data.stackTurtleY)
-        player1StackTurtle.goto(data.stackTurtlePositionP2 - 40, data.stackTurtleY)
+        player1StackTurtle.goto(data.stackTurtlePositionP2 - 90, data.stackTurtleY)
     else:
         data.playerTurn = 1
         sceneTurtle.shape(data.bgPlay1)
         player1StackTurtle.goto(data.stackTurtlePositionP1, data.stackTurtleY)
-        player2StackTurtle.goto(data.stackTurtlePositionP1 + 40, data.stackTurtleY)
+        player2StackTurtle.goto(data.stackTurtlePositionP1 + 90, data.stackTurtleY)
 
     # Switch which player's hand is active.
     if data.currentPlayer == 1:
