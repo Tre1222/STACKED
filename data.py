@@ -6,6 +6,8 @@ import cardTemplate as cardT
 bgPlay1 = "play1Bg.gif"
 bgPlay2 = "play2Bg.gif"
 endTurn = "endTurn.gif"
+p1TurnIndicator = "p1Turn.gif"
+p2TurnIndicator = "p2Turn.gif"
 
 # Cards that can be drawn from the deck.
 cardNames = ["thief", "rocket", "rabbit", "gambler", "val1", "val2", "val3", "val4", "val5"]

@@ -14,6 +14,8 @@ wn.setup(width=0.85, height=1.0)
 wn.addshape(data.bgPlay1)
 wn.addshape(data.bgPlay2)
 wn.addshape(data.endTurn)
+wn.addshape(data.p1TurnIndicator)
+wn.addshape(data.p2TurnIndicator)
 wn.addshape("cardVal1.gif")
 wn.addshape("cardVal2.gif")
 wn.addshape("cardVal3.gif")
@@ -34,6 +36,20 @@ endTurntle.speed(0)
 endTurntle.shape(data.endTurn)
 endTurntle.penup()
 endTurntle.goto(600, 0)
+
+# create the turtles for the turn indicators
+p1TurnIndicatorTurtle = trtl.Turtle()
+p1TurnIndicatorTurtle.speed(0)
+p1TurnIndicatorTurtle.shape(data.p1TurnIndicator)
+p1TurnIndicatorTurtle.penup()
+p1TurnIndicatorTurtle.goto(-600, 400)
+
+p2TurnIndicatorTurtle = trtl.Turtle()
+p2TurnIndicatorTurtle.hideturtle()
+p2TurnIndicatorTurtle.speed(0)
+p2TurnIndicatorTurtle.shape(data.p2TurnIndicator)
+p2TurnIndicatorTurtle.penup()
+p2TurnIndicatorTurtle.goto(600, 400)
 
 # These turtles display each player's stack total.
 player1StackTurtle = trtl.Turtle()
@@ -147,14 +163,14 @@ def changeTurn(x, y):
     if data.playerTurn == 1:
         data.playerTurn = 2
         sceneTurtle.shape(data.bgPlay2)
-        player2StackTurtle.goto(data.stackTurtlePositionP2, data.stackTurtleY)
-        player1StackTurtle.goto(data.stackTurtlePositionP2 - 90, data.stackTurtleY)
+        p2TurnIndicatorTurtle.showturtle()
+        p1TurnIndicatorTurtle.hideturtle()
     else:
         data.playerTurn = 1
         sceneTurtle.shape(data.bgPlay1)
-        player1StackTurtle.goto(data.stackTurtlePositionP1, data.stackTurtleY)
-        player2StackTurtle.goto(data.stackTurtlePositionP1 + 90, data.stackTurtleY)
-
+        p1TurnIndicatorTurtle.showturtle()
+        p2TurnIndicatorTurtle.hideturtle()
+    
     # Switch which player's hand is active.
     if data.currentPlayer == 1:
         data.currentPlayer = 2
