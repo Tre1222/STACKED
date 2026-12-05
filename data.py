@@ -1,7 +1,6 @@
 import random
 
 import cardTemplate as cardT
-import turtle as trtl
 
 # Image files used by the game window and cards.
 bgPlay1 = "play1Bg.gif"
@@ -11,13 +10,13 @@ endTurn = "endTurn.gif"
 # Cards that can be drawn from the deck.
 cardNames = ["thief", "rocket", "rabbit", "gambler", "val1", "val2", "val3", "val4", "val5"]
 specialCards = ["thief", "rocket", "rabbit", "gambler"]
-normalCards = ["val1", "val2", "val3","val4", "val5"]
-playableCards = ["thief", "val1", "val2", "val3","val4", "val5"]
+normalCards = ["val1", "val2", "val3", "val4", "val5"]
+playableCards = ["thief", "val1", "val2", "val3", "val4", "val5"]
+
 # --- Shared game data ---
 # Shared turn and player state.
 turnTaken = False
 playerTurn = 1
-
 turnCounter = 0
 
 p1Hand = []
@@ -38,12 +37,13 @@ cardStackPositionP2 = (200, 200)
 # Horizontal positions for the stack totals.
 stackTurtlePositionP1 = 200
 stackTurtlePositionP2 = -200
-
 stackTurtleY = -40
 
 name = 4
 turtle = [3]
-def getCardStats(name):
+
+
+def getCardStats(cardName):
     # Return a card's value, lifespan, and image file.
     namesOfCards = ["thief", "rocket", "rabbit", "gambler", "val1", "val2", "val3", "val4", "val5"]
     valueOfCards = [0, 0, 0, 0, 1, 2, 3, 4, 5]
@@ -59,27 +59,26 @@ def getCardStats(name):
         "cardVal4.gif",
         "cardVal5.gif",
     ]
-    
-    if name not in namesOfCards:
-        print("not in list ", name)
+
+    if cardName not in namesOfCards:
+        print("not in list ", cardName)
         return [0, 0, "cardVal1NoBg.gif"]
 
-    index = namesOfCards.index(name)
+    index = namesOfCards.index(cardName)
     return [valueOfCards[index], lifeSpanOfCards[index], imageOfCards[index]]
 
 
 def cardAbility(card):
     global p2Hand
     global p1Hand
+    global p1Stack
+    global p2Stack
     global currentPlayer
     global specialCards
-    from mainScene import drawCard
-    #lets you use cardToHand without needing to do 
-    #cardTemplate.cardToHand
-    #Looks nicer in my opinion
+
     # Apply the effect associated with a special card.
-    name = 4
-    if card[name] == "thief":
+    nameIdx = 4
+    if card[nameIdx] == "thief":
         print("made to ability")
         amountToTake = 2
 
@@ -89,89 +88,80 @@ def cardAbility(card):
         else:
             opposingHand = p1Hand
             currentHand = p2Hand
-        print("player:",currentPlayer)
+
+        print("player:", currentPlayer)
         print("current hand:")
         for i in currentHand:
-            print(i[name])
+            print(i[nameIdx])
         print("opponent hand:")
         for i in opposingHand:
-            print(i[name])
+            print(i[nameIdx])
 
         selectedCards = []
-        #.copy makes it so we can edit cardsToCheck without changing the original list
+        # .copy makes it so we can edit cardsToCheck without changing the original list
         cardsToCheck = opposingHand.copy()
         specialCardFound = False
-        while len(selectedCards) < amountToTake and cardsToCheck:
+        while len(selectedCards) < amountToTake and len(cardsToCheck) > 0:
             selectedCard = random.choice(cardsToCheck)
             cardsToCheck.remove(selectedCard)
             selectedCards.append(selectedCard)
-            if selectedCard[name] in specialCards:
+            if selectedCard[nameIdx] in specialCards:
                 specialCardFound = True
-                #leave while loop early
+                # leave while loop early
                 break
 
         if not specialCardFound:
             for selectedCard in selectedCards:
                 opposingHand.remove(selectedCard)
-                drawCard(selectedCard, True)
+                cardT.cardToHand(selectedCard)
+                # selectedCard[3].showturtle()
         else:
             print("Special card found, Taking 3 cards from current hand")
             amountToTake = 3
             selectedCards = []
             cardsToGive = currentHand.copy()
-            while len(selectedCards) < amountToTake and cardsToGive:
+            while len(selectedCards) < amountToTake and len(cardsToGive) > 0:
                 selectedCard = random.choice(cardsToGive)
                 cardsToGive.remove(selectedCard)
                 selectedCards.append(selectedCard)
 
             for selectedCard in selectedCards:
                 currentHand.remove(selectedCard)
+                selectedCard[3].hideturtle()
                 opposingHand.append(selectedCard)
+
         cardT.fixCardStack()
 
-        print("player:",currentPlayer)
+        print("player:", currentPlayer)
         print("current hand:")
         for i in currentHand:
-            print(i[name])
+            print(i[nameIdx])
         print("opponent hand:")
         for i in opposingHand:
-            print(i[name])
+            print(i[nameIdx])
 
-        
-
-    elif card[name] == "rocket":
-        # A rocket lowers opponent score by 1 and draws a card.
+    elif card[nameIdx] == "rocket":
+        # A rocket lowers opponent score by 3.
         if currentPlayer == 1:
             p2Stack -= 3
         else:
             p1Stack -= 3
-    elif card[name] == "rabbit":
-        # A rabbit when played if your opponent, has more cards, in his hand, then you.
-        # lower your score by 2
-        # else increase your score by 2
 
+    elif card[nameIdx] == "rabbit":
+        # If your opponent has more cards in hand than you, lower your score by 2; else increase by 2.
         if currentPlayer == 1:
             opposingHand = p2Hand
-            currentStack = p1Stack
+            currentHand = p1Hand
         else:
             opposingHand = p1Hand
-            currentStack = p2Stack
+            currentHand = p2Hand
 
-        if len(opposingHand) > len(currentHand):
-            currentStack -= 2
-        elif len(currentStack) > len(opposingHand):
-            currentStack += 1
-
+        delta = -2 if len(opposingHand) > len(currentHand) else 2
         if currentPlayer == 1:
-            currentStack = p1Stack
+            p1Stack += delta
         else:
-            currentStack = p2Stack
+            p2Stack += delta
 
-
-
-    elif card[name] == "gambler":
+    elif card[nameIdx] == "gambler":
         # The gambler has no effect yet.
-        pass
-    else:
-        # Number cards do not have a special ability.
         pass

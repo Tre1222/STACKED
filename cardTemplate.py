@@ -16,20 +16,20 @@ def arrangeHand(hand):
         index += 1
 
 
-def cardToHand(card):
+def cardToHand(cardStats):
     # Add a card to the current player's hand and reposition that hand.
     if data.currentPlayer == 1:
-        data.p1Hand.append(card)
+        data.p1Hand.append(cardStats)
         arrangeHand(data.p1Hand)
     elif data.currentPlayer == 2:
-        data.p2Hand.append(card)
+        data.p2Hand.append(cardStats)
         arrangeHand(data.p2Hand)
 
 
-def cardToStack(card):
+def cardToStack(cardStats):
     # Move a played card to the middle of the table and hide it.
-    card[3].goto(0, 0)
-    card[3].hideturtle()
+    cardStats[3].goto(0, 0)
+    cardStats[3].hideturtle()
 
 
 def getCardStackPosition(card):
@@ -42,7 +42,6 @@ def getCardStackPosition(card):
 
 def createCard(name):
     # Build a turtle for a card and return its stats with the turtle.
-
     card_stats = data.getCardStats(name)
     value = card_stats[0]
     life_span = card_stats[1]

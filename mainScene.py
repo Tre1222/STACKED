@@ -1,7 +1,7 @@
 import random as rnd
 import turtle as trtl
 
-import cardTemplate as card
+import cardTemplate as cardT
 import data
 
 # --- Window and image setup ---
@@ -41,26 +41,23 @@ player1StackTurtle.speed(0)
 player1StackTurtle.penup()
 player1StackTurtle.goto(data.stackTurtlePositionP1, data.stackTurtleY)
 
-
-
-
 player2StackTurtle = trtl.Turtle()
 player2StackTurtle.speed(0)
 player2StackTurtle.penup()
 player2StackTurtle.goto(data.stackTurtlePositionP1 + 40, data.stackTurtleY)
 
-
 p1StackedBlocksData = []
 p2StackedBlocksData = []
 
-def makeRectangleBlock(turtle, width, height ):
+
+def makeRectangleBlock(turtle, width, height):
     turtle.fillcolor("white")
     turtle.setheading(0)
     turtle.begin_fill()
     turtle.pendown()
 
-    # starts in middle, so needs to go forward half the width at start and end 
-    turtle.forward(width/2)
+    # Starts in middle, so needs to go forward half the width at start and end.
+    turtle.forward(width / 2)
     turtle.left(90)
     for i in range(3):
         if i % 2 == 1:
@@ -68,15 +65,16 @@ def makeRectangleBlock(turtle, width, height ):
         else:
             turtle.forward(height)
         turtle.left(90)
-    turtle.forward(width/2)
+    turtle.forward(width / 2)
 
-    # move it to the next box spot
+    # Move it to the next box spot.
     turtle.penup()
     turtle.sety(turtle.ycor() + height)
 
     turtle.end_fill()
     turtle.penup()
-    
+
+
 def updateStack():
     # Redraw both players' current stack totals.
     player1StackTurtle.clear()
@@ -89,39 +87,46 @@ def updateStack():
         player1StackTurtle.goto(data.stackTurtlePositionP2, data.stackTurtleY)
         player2StackTurtle.goto(data.stackTurtlePositionP2 + 90, data.stackTurtleY)
 
-    for i in range(data.p1Stack-len(p1StackedBlocksData)):
-        length = rnd.randint(50,80)
-        width = rnd.randint(25,40)
-        p1StackedBlocksData.append([length,width])
+    for i in range(data.p1Stack - len(p1StackedBlocksData)):
+        length = rnd.randint(50, 80)
+        width = rnd.randint(25, 40)
+        p1StackedBlocksData.append([length, width])
 
-    if len(p1StackedBlocksData) != 0:
-        for i in range(len(p1StackedBlocksData)):
-            makeRectangleBlock(player1StackTurtle, p1StackedBlocksData[i][0], p1StackedBlocksData[i][1])
+    # turn off tracer to make stack update in 1 frame
 
-    for i in range(data.p2Stack-len(p2StackedBlocksData)):
-        length = rnd.randint(50,80)
-        width = rnd.randint(25,40)
-        p2StackedBlocksData.append([length,width])
-    
-    if len(p2StackedBlocksData) != 0:
-        for i in range(len(p2StackedBlocksData)):
-            makeRectangleBlock(player2StackTurtle, p2StackedBlocksData[i][0], p2StackedBlocksData[i][1])
+    wn.tracer(0)
+    for block in p1StackedBlocksData:
+        makeRectangleBlock(player1StackTurtle, block[0], block[1])
+    wn.tracer(1)
+
+    for i in range(data.p2Stack - len(p2StackedBlocksData)):
+        length = rnd.randint(50, 80)
+        width = rnd.randint(25, 40)
+        p2StackedBlocksData.append([length, width])
+
+    wn.tracer(0)
+    for block in p2StackedBlocksData:
+        makeRectangleBlock(player2StackTurtle, block[0], block[1])
+    wn.tracer(1)
+
 
 def playCard(cardStats, x, y):
     # Play a clicked card if it is valid for the current turn.
     if data.turnTaken or cardStats[4] not in data.playableCards:
         return
+
     # Find the hand belonging to the active player.
     if data.currentPlayer == 1:
         hand = data.p1Hand
     else:
         hand = data.p2Hand
 
-    #if the card isnt in the hand then return
+    # If the card isn't in the hand then return.
     if cardStats not in hand:
         return
+
     print(cardStats[4])
-    # Remove the card add its value to the players stack and refresh the view.
+    # Remove the card, add its value to the player's stack, and refresh the view.
     data.turnTaken = True
     hand.remove(cardStats)
     if data.currentPlayer == 1:
@@ -132,13 +137,13 @@ def playCard(cardStats, x, y):
     if cardStats[4] in data.specialCards:
         data.cardAbility(cardStats)
 
-    card.cardToStack(cardStats)
-    card.fixCardStack()
+    cardT.cardToStack(cardStats)
+    cardT.fixCardStack()
     updateStack()
+
 
 def changeTurn(x, y):
     # Switch players, update the scene, and show the new player's hand.
-    # Swap the background and move the stack totals to the other side.
     if data.playerTurn == 1:
         data.playerTurn = 2
         sceneTurtle.shape(data.bgPlay2)
@@ -169,46 +174,47 @@ def changeTurn(x, y):
             card[3].hideturtle()
     updateStack()
 
-    # Let the next player take an action and redraw the totals.
+    # Let the next player take an action.
     data.turnTaken = False
 
 
-
-#override=False makes it default to false
-#if you dont pass in a variable when you call it
+# override=False makes it default to False if you don't pass it in.
 def drawCard(cardToDraw, override=False):
-    # Draw a random card into the current player's hand.
+    # Draw a card into the current player's hand.
     # A player can only take one action during their turn.
     if not override:
         if data.turnTaken:
             return
         data.turnTaken = True
 
-    # Create the card, add it to the hand, and connect its click to playCard.
-
-    card.cardToHand(cardToDraw)
+    # Add the card to the hand and connect its click to playCard.
+    cardT.cardToHand(cardToDraw)
 
     def handleCardClick(clickX, clickY):
         playCard(cardToDraw, clickX, clickY)
 
     cardToDraw[3].onclick(handleCardClick)
 
+
 def randomCard(x, y):
     cardName = rnd.choice(data.cardNames)
-    cardToDraw = card.createCard(cardName)
+    cardToDraw = cardT.createCard(cardName)
     drawCard(cardToDraw)
 
+
 def startGame():
-    for i in range(6):
+    for _ in range(6):
         randomCard(0, 0)
         data.turnTaken = False
-        changeTurn(0,0)
-        
+        changeTurn(0, 0)
+
+
 startGame()
+
 # Connect mouse and keyboard input to the game actions.
 endTurntle.onclick(changeTurn)
 sceneTurtle.onclick(randomCard)
-wn.onkey(card.fixCardStack, "space")
+wn.onkey(cardT.fixCardStack, "space")
 wn.listen()
 
 wn.mainloop()
