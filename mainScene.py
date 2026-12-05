@@ -22,7 +22,9 @@ wn.addshape("cardVal3.gif")
 wn.addshape("cardVal4.gif")
 wn.addshape("cardVal5.gif")
 wn.addshape("cardTheif.gif")
-
+wn.addshape("cardRock.gif")
+wn.addshape("cardRabb.gif")
+wn.addshape("cardGambler.gif")
 # Create the background turtle.
 sceneTurtle = trtl.Turtle()
 sceneTurtle.speed(0)
@@ -103,10 +105,15 @@ def updateStack():
         player1StackTurtle.goto(data.stackTurtlePositionP2, data.stackTurtleY)
         player2StackTurtle.goto(data.stackTurtlePositionP2 + 90, data.stackTurtleY)
 
-    for i in range(data.p1Stack - len(p1StackedBlocksData)):
-        length = rnd.randint(50, 80)
-        width = rnd.randint(25, 40)
-        p1StackedBlocksData.append([length, width])
+
+    if data.p1Stack > len(p1StackedBlocksData):
+        for i in range(data.p1Stack - len(p1StackedBlocksData)):
+            length = rnd.randint(50, 80)
+            width = rnd.randint(25, 40)
+            p1StackedBlocksData.append([length, width])
+    else:
+        for i in range(len(p1StackedBlocksData) - data.p1Stack):
+            p1StackedBlocksData.pop()
 
     # turn off tracer to make stack update in 1 frame
 
@@ -115,10 +122,14 @@ def updateStack():
         makeRectangleBlock(player1StackTurtle, block[0], block[1])
     wn.tracer(1)
 
-    for i in range(data.p2Stack - len(p2StackedBlocksData)):
-        length = rnd.randint(50, 80)
-        width = rnd.randint(25, 40)
-        p2StackedBlocksData.append([length, width])
+    if data.p2Stack > len(p2StackedBlocksData):
+        for i in range(data.p2Stack - len(p2StackedBlocksData)):
+            length = rnd.randint(50, 80)
+            width = rnd.randint(25, 40)
+            p2StackedBlocksData.append([length, width])
+    else:
+        for i in range(len(p2StackedBlocksData) - data.p2Stack):
+            p2StackedBlocksData.pop()
 
     wn.tracer(0)
     for block in p2StackedBlocksData:
@@ -151,7 +162,7 @@ def playCard(cardStats, x, y):
         data.p2Stack += cardStats[0]
 
     if cardStats[4] in data.specialCards:
-        data.cardAbility(cardStats)
+        data.cardAbility(cardStats, drawCard)
 
     cardT.cardToStack(cardStats)
     cardT.fixCardStack()

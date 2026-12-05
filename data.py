@@ -1,5 +1,5 @@
 import random
-
+import turtle as trtl
 import cardTemplate as cardT
 
 # Image files used by the game window and cards.
@@ -8,12 +8,20 @@ bgPlay2 = "play2Bg.gif"
 endTurn = "endTurn.gif"
 p1TurnIndicator = "p1Turn.gif"
 p2TurnIndicator = "p2Turn.gif"
+howToPlay = "howToPlay.gif"
+
+thiefDesc = "thiefDesc.gif"
+rockDesc = "rockDesc.gif"
+rabbitDesc = "rabbitDesc.gif"
+gamblerDesc = "gamblerDesc.gif"
+
+wn = trtl.Screen()
 
 # Cards that can be drawn from the deck.
 cardNames = ["thief", "rocket", "rabbit", "gambler", "val1", "val2", "val3", "val4", "val5"]
 specialCards = ["thief", "rocket", "rabbit", "gambler"]
 normalCards = ["val1", "val2", "val3", "val4", "val5"]
-playableCards = ["thief", "val1", "val2", "val3", "val4", "val5"]
+playableCards = ["thief", "rocket", "rabbit", "gambler", "val1", "val2", "val3", "val4", "val5"]
 
 # --- Shared game data ---
 # Shared turn and player state.
@@ -52,9 +60,9 @@ def getCardStats(cardName):
     lifeSpanOfCards = [10, 9, 8, 7, 6, 5, 4, 3, 2]
     imageOfCards = [
         "cardTheif.gif",
-        "cardVal1.gif",
-        "cardVal1.gif",
-        "cardVal1.gif",
+        "cardRock.gif",
+        "cardRabb.gif",
+        "cardGambler.gif",
         "cardVal1.gif",
         "cardVal2.gif",
         "cardVal3.gif",
@@ -70,7 +78,7 @@ def getCardStats(cardName):
     return [valueOfCards[index], lifeSpanOfCards[index], imageOfCards[index]]
 
 
-def cardAbility(card):
+def cardAbility(card, drawCard): #passes drawcard as a paramete so we dont import mainscene
     global p2Hand
     global p1Hand
     global p1Stack
@@ -79,8 +87,8 @@ def cardAbility(card):
     global specialCards
 
     # Apply the effect associated with a special card.
-    nameIdx = 4
-    if card[nameIdx] == "thief":
+    nameIndx = 4
+    if card[nameIndx] == "thief":
         # The thief takes 2 cards from the opponent's hand, unless a special card is drawn, in which case 3 cards are taken from the current player's hand.
         amountToTake = 2
 
@@ -92,9 +100,9 @@ def cardAbility(card):
             currentHand = p2Hand
 
         for i in currentHand:
-            print(i[nameIdx])
+            print(i[nameIndx])
         for i in opposingHand:
-            print(i[nameIdx])
+            print(i[nameIndx])
 
         selectedCards = []
         # .copy makes it so we can edit cardsToCheck without changing the original list
@@ -104,7 +112,7 @@ def cardAbility(card):
             selectedCard = random.choice(cardsToCheck)
             cardsToCheck.remove(selectedCard)
             selectedCards.append(selectedCard)
-            if selectedCard[nameIdx] in specialCards:
+            if selectedCard[nameIndx] in specialCards:
                 specialCardFound = True
                 # leave while loop early
                 break
@@ -113,7 +121,7 @@ def cardAbility(card):
             for selectedCard in selectedCards:
                 opposingHand.remove(selectedCard)
                 cardT.cardToHand(selectedCard)
-                # selectedCard[3].showturtle()
+                selectedCard[3].showturtle()
         else:
             print("Special card found, Taking 3 cards from current hand")
             amountToTake = 3
@@ -134,19 +142,19 @@ def cardAbility(card):
         print("player:", currentPlayer)
         print("current hand:")
         for i in currentHand:
-            print(i[nameIdx])
+            print(i[nameIndx])
         print("opponent hand:")
         for i in opposingHand:
-            print(i[nameIdx])
+            print(i[nameIndx])
 
-    elif card[nameIdx] == "rocket":
+    elif card[nameIndx] == "rocket":
         # A rocket lowers opponent score by 3.
         if currentPlayer == 1:
             p2Stack -= 3
         else:
             p1Stack -= 3
 
-    elif card[nameIdx] == "rabbit":
+    elif card[nameIndx] == "rabbit":
         # If your opponent has more cards in hand than you, lower your score by 2; else increase by 6.
         if currentPlayer == 1:
             opposingHand = p2Hand
@@ -156,11 +164,24 @@ def cardAbility(card):
             currentHand = p2Hand
 
         delta = -2 if len(opposingHand) > len(currentHand) else 6
+        
+        # makes sure nobody will have a negative stack
         if currentPlayer == 1:
-            p1Stack += delta
+            p1Stack = 0 if p1Stack + delta < 0 else p1Stack + delta
         else:
-            p2Stack += delta
+            p2Stack = 0 if p2Stack + delta < 0 else p2Stack + delta
 
-    elif card[nameIdx] == "gambler":
-        # The gambler has no effect yet.
-        pass
+    elif card[nameIndx] == "gambler":
+        # The gambler replaces every card in the current player's hand with a new random card.
+        hand = p1Hand if currentPlayer == 1 else p2Hand
+        handSize = len(hand)
+
+        # get rid of old cards and hide them
+        for oldCard in hand:
+            oldCard[3].hideturtle()
+        hand.clear()            
+
+        for i in range(handSize):
+            newCard = random.choice(cardNames)
+            createdCard = cardT.createCard(newCard)
+            drawCard(createdCard, override=True)
