@@ -81,7 +81,7 @@ def cardAbility(card):
     # Apply the effect associated with a special card.
     nameIdx = 4
     if card[nameIdx] == "thief":
-        print("made to ability")
+        # The thief takes 2 cards from the opponent's hand, unless a special card is drawn, in which case 3 cards are taken from the current player's hand.
         amountToTake = 2
 
         if currentPlayer == 1:
@@ -91,11 +91,8 @@ def cardAbility(card):
             opposingHand = p1Hand
             currentHand = p2Hand
 
-        print("player:", currentPlayer)
-        print("current hand:")
         for i in currentHand:
             print(i[nameIdx])
-        print("opponent hand:")
         for i in opposingHand:
             print(i[nameIdx])
 
@@ -150,7 +147,7 @@ def cardAbility(card):
             p1Stack -= 3
 
     elif card[nameIdx] == "rabbit":
-        # If your opponent has more cards in hand than you, lower your score by 2; else increase by 2.
+        # If your opponent has more cards in hand than you, lower your score by 2; else increase by 6.
         if currentPlayer == 1:
             opposingHand = p2Hand
             currentHand = p1Hand
@@ -158,7 +155,7 @@ def cardAbility(card):
             opposingHand = p1Hand
             currentHand = p2Hand
 
-        delta = -2 if len(opposingHand) > len(currentHand) else 2
+        delta = -2 if len(opposingHand) > len(currentHand) else 6
         if currentPlayer == 1:
             p1Stack += delta
         else:

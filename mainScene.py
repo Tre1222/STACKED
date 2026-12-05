@@ -213,17 +213,18 @@ def drawCard(cardToDraw, override=False):
 
 
 def randomCard(x, y):
+    if data.turnTaken:
+        return
     cardName = rnd.choice(data.cardNames)
     cardToDraw = cardT.createCard(cardName)
     drawCard(cardToDraw)
 
 
 def startGame():
-    for _ in range(6):
+    for i in range(6):
         randomCard(0, 0)
         data.turnTaken = False
         changeTurn(0, 0)
-
 
 startGame()
 

@@ -39,6 +39,8 @@ def getCardStackPosition(card):
     elif data.currentPlayer == 2:
         card.goto(data.cardStackPositionP2)
 
+def cardTransfer(card):
+    pass
 
 def createCard(name):
     # Build a turtle for a card and return its stats with the turtle.
