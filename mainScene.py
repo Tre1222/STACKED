@@ -11,11 +11,20 @@ wn = trtl.Screen()
 wn.setup(width=0.85, height=1.0)
 
 # Register the image files before using them as turtle shapes.
+
+# images for ui
 wn.addshape(data.bgPlay1)
 wn.addshape(data.bgPlay2)
 wn.addshape(data.endTurn)
 wn.addshape(data.p1TurnIndicator)
 wn.addshape(data.p2TurnIndicator)
+wn.addshape(data.thiefDesc)
+wn.addshape(data.rockDesc)
+wn.addshape(data.rabbitDesc)
+wn.addshape(data.gamblerDesc)
+wn.addshape(data.howToPlay)
+
+# images for the cards
 wn.addshape("cardVal1.gif")
 wn.addshape("cardVal2.gif")
 wn.addshape("cardVal3.gif")
@@ -25,6 +34,7 @@ wn.addshape("cardTheif.gif")
 wn.addshape("cardRock.gif")
 wn.addshape("cardRabb.gif")
 wn.addshape("cardGambler.gif")
+
 # Create the background turtle.
 sceneTurtle = trtl.Turtle()
 sceneTurtle.speed(0)
@@ -53,7 +63,7 @@ p2TurnIndicatorTurtle.shape(data.p2TurnIndicator)
 p2TurnIndicatorTurtle.penup()
 p2TurnIndicatorTurtle.goto(600, 400)
 
-# These turtles display each player's stack total.
+# These turtles display each player's stack
 player1StackTurtle = trtl.Turtle()
 player1StackTurtle.speed(0)
 player1StackTurtle.penup()
@@ -63,6 +73,12 @@ player2StackTurtle = trtl.Turtle()
 player2StackTurtle.speed(0)
 player2StackTurtle.penup()
 player2StackTurtle.goto(data.stackTurtlePositionP1 + 40, data.stackTurtleY)
+
+# create turtle for card description
+descTurtle = trtl.Turtle()
+descTurtle.speed(0)
+descTurtle.penup()
+descTurtle.shape(data.howToPlay)
 
 p1StackedBlocksData = []
 p2StackedBlocksData = []
@@ -91,17 +107,6 @@ def makeRectangleBlock(turtle, width, height):
 
     turtle.end_fill()
     turtle.penup()
-
-
-
-def checkWinner():
-    # Check if either player has won the game.
-    if data.p1Stack >= 2:
-        print("Player 1 wins!")
-        wn.bye()
-    elif data.p2Stack >= 2:
-        print("Player 2 wins!")
-        wn.bye()
 
 
 def updateStack():
@@ -177,7 +182,6 @@ def playCard(cardStats, x, y):
 
     cardT.cardToStack(cardStats)
     cardT.fixCardStack()
-    checkWinner()
     updateStack()
 
 
@@ -242,6 +246,17 @@ def randomCard(x, y):
     cardToDraw = cardT.createCard(cardName)
     drawCard(cardToDraw)
 
+def nextDescription(x, y):
+    # Show the next card description in the list.
+    data.descIndex += 1
+    if data.descIndex <= len(data.descImgList) - 1:
+        descTurtle.shape(data.descImgList[data.descIndex])
+    else:
+        descTurtle.hideturtle()
+        data.tutComplete = True
+        wn.tracer(0)
+        descTurtle.goto(1000, 1000)  # Move it offscreen so it doesn't block clicks on the cards.
+        wn.tracer(1)
 
 def startGame():
     for i in range(6):
@@ -249,12 +264,16 @@ def startGame():
         data.turnTaken = False
         changeTurn(0, 0)
 
-startGame()
+while True:
+    if not data.tutComplete:
+        descTurtle.onclick(nextDescription)
+        wn.listen()
 
-# Connect mouse and keyboard input to the game actions.
-endTurntle.onclick(changeTurn)
-sceneTurtle.onclick(randomCard)
-wn.onkey(cardT.fixCardStack, "space")
-wn.listen()
-
-wn.mainloop()
+    else:
+        startGame() if not data.gameStarted else None
+        data.gameStarted = True
+        # Connect mouse and keyboard input to the game actions.
+        endTurntle.onclick(changeTurn)
+        sceneTurtle.onclick(randomCard)
+        wn.onkey(cardT.fixCardStack, "space")
+        wn.listen()

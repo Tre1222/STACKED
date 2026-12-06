@@ -46,8 +46,9 @@ def createCard(name):
     # Build a turtle for a card and return its stats with the turtle.
     card_stats = data.getCardStats(name)
     value = card_stats[0]
-    card_image = card_stats[1]
-    lifespan = 0
+    life_span = card_stats[1]
+    card_image = card_stats[2]
+
     card = trtl.Turtle()
     card.speed(7)
     card.hideturtle()
@@ -56,8 +57,8 @@ def createCard(name):
     getCardStackPosition(card)
     card.showturtle()
 
-    # Keep the card data and its turtle quite together for the other game functions.
-    cardStats = [value, lifespan, card_image, card, name]
+    # Keep the card data and its turtle together for the other game functions.
+    cardStats = [value, life_span, card_image, card, name]
     return cardStats
 
 
