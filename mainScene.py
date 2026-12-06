@@ -88,9 +88,6 @@ statusTurtle.penup()
 statusTurtle.goto(-400, -420)
 statusTurtle.hideturtle()
 
-# create turtle for card description
-
-
 hideScreenTurtle = trtl.Turtle()
 hideScreenTurtle.hideturtle()
 hideScreenTurtle.shapesize(300, 200)
@@ -102,13 +99,7 @@ TurnSwapIndicatior.penup()
 TurnSwapIndicatior.pencolor("white")
 TurnSwapIndicatior.goto(-300, 0)
 
-timerTurtle = trtl.Turtle()
-timerTurtle.hideturtle()
-timerTurtle.penup()
-timerTurtle.speed(0)
-timerTurtle.goto(-400, 400)
-timerTurtle.speed(1)
-
+# create turtle for card description
 descTurtle = trtl.Turtle()
 descTurtle.speed(0)
 descTurtle.penup()
@@ -135,10 +126,6 @@ def drawGoalLine():
     wn.tracer(1)
 
 drawGoalLine()
-
-def Delay(amount):
-    timerTurtle.forward(330 * amount)
-
 
 def updateStatus(message):
     statusTurtle.clear()
@@ -197,7 +184,6 @@ def makeRectangleBlock(turtle, width, height):
     turtle.sety(turtle.ycor() + height)
 
     turtle.end_fill()
-    turtle.penup()
 
 
 def updateStack():
@@ -205,20 +191,16 @@ def updateStack():
     player1StackTurtle.clear()
     player2StackTurtle.clear()
 
-    if data.playerTurn == 1:
+    if data.currentPlayer == 1:
         stackPos = data.stackTurtlePositionP1
     else:
         stackPos = data.stackTurtlePositionP2
-
-    player1StackTurtle.goto(stackPos, data.stackTurtleY)
-    player2StackTurtle.goto(stackPos + 90, data.stackTurtleY)
 
     # ensure that the stack value doesn't go below 0.
     data.p1Stack = 0 if data.p1Stack < 0 else data.p1Stack
 
     # write the percentage of the stack relative to the amount needed to win under stack of each player
     wn.tracer(0)
-    player1StackTurtle.clear()
     player1StackTurtle.goto(stackPos-10, data.stackTurtleY-15)
     player1StackTurtle.write(str(round(data.p1Stack/data.amountToWin * 100)) + "%", font=("Arial", 16, "normal"))
     player1StackTurtle.goto(stackPos+10, data.stackTurtleY+15)
@@ -244,7 +226,6 @@ def updateStack():
     data.p2Stack = 0 if data.p2Stack < 0 else data.p2Stack
 
     wn.tracer(0)
-    player2StackTurtle.clear()
     player2StackTurtle.goto((stackPos+90)-10, data.stackTurtleY-15)
     player2StackTurtle.write(str(round(data.p2Stack/data.amountToWin * 100)) + "%", font=("Arial", 16, "normal"))
     player2StackTurtle.goto((stackPos+90)+10, data.stackTurtleY+15)
@@ -267,7 +248,7 @@ def updateStack():
 
 def playCard(cardStats):
     # Play a clicked card if it is valid for the current turn.
-    if data.turnTaken or cardStats[4] not in data.playableCards:
+    if data.turnTaken:
         return
 
     # Find the hand belonging to the active player.
@@ -280,7 +261,6 @@ def playCard(cardStats):
     if cardStats not in hand:
         return
 
-    print(cardStats[4])
     # Remove the card, add its value to the player's stack, and refresh the view.
     data.turnTaken = True
     hand.remove(cardStats)
@@ -289,7 +269,7 @@ def playCard(cardStats):
     else:
         data.p2Stack += cardStats[0]
 
-    if cardStats[4] in data.specialCards:
+    if cardStats[3] in data.specialCards:
         data.cardAbility(cardStats, drawCard, updateStatus) # pass drawcard and updateStatus as parameters to cardAbility so we don't have to import mainScene into data.py
 
     cardT.cardToStack(cardStats)
@@ -303,37 +283,32 @@ def changeTurn(x, y):
     updateSwapIndicator("changing scene...")
 
     # Switch players, update the scene, and show the new player's hand.
-    if data.playerTurn == 1:
-        data.playerTurn = 2
+    if data.currentPlayer == 1:
+        data.currentPlayer = 2
         sceneTurtle.shape(data.bgPlay2)
         p2TurnIndicatorTurtle.showturtle()
         p1TurnIndicatorTurtle.hideturtle()
     else:
-        data.playerTurn = 1
+        data.currentPlayer = 1
         sceneTurtle.shape(data.bgPlay1)
         p1TurnIndicatorTurtle.showturtle()
         p2TurnIndicatorTurtle.hideturtle()
     updateSwapIndicator("changing hands...")
-    # Switch which player's hand is active.
-    if data.currentPlayer == 1:
-        data.currentPlayer = 2
-    elif data.currentPlayer == 2:
-        data.currentPlayer = 1
 
     # Keep the inactive hand hidden.
     if data.currentPlayer == 1:
         for card in data.p2Hand:
-            card[3].hideturtle()
+            card[2].hideturtle()
             card[1] += 1
         for card in data.p1Hand:
-            card[3].showturtle()
+            card[2].showturtle()
             card[1] += 1
     elif data.currentPlayer == 2:
         for card in data.p2Hand:
-            card[3].showturtle()
+            card[2].showturtle()
             card[1] += 1
         for card in data.p1Hand:
-            card[3].hideturtle()
+            card[2].hideturtle()
             card[1] += 1
 
     
@@ -352,7 +327,6 @@ def changeTurn(x, y):
     hideScreenTurtle.hideturtle()
 
 
-# override=False makes it default to False if you don't pass it in.
 def drawCard(cardToDraw):
     # Draw a card into the current player's hand.
 
@@ -364,7 +338,7 @@ def drawCard(cardToDraw):
     def handleCardClick(clickX, clickY):
         playCard(cardToDraw)
 
-    cardToDraw[3].onclick(handleCardClick)
+    cardToDraw[2].onclick(handleCardClick)
 
 
 def randomCard(x, y):

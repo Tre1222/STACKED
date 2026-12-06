@@ -17,7 +17,7 @@ def arrangeHand(hand):
 
     index = 0
     for card in hand:
-        card[3].goto(firstX + xOffset * index, y)
+        card[2].goto(firstX + xOffset * index, y)
         index += 1
 
 
@@ -33,8 +33,8 @@ def cardToHand(cardStats):
 
 def cardToStack(cardStats):
     # Move a played card to the middle of the table and hide it.
-    cardStats[3].goto(0, 0)
-    cardStats[3].hideturtle()
+    cardStats[2].goto(0, 0)
+    cardStats[2].hideturtle()
 
 
 def getCardStackPosition(card):
@@ -61,7 +61,7 @@ def createCard(name):
     card.showturtle()
 
     # Keep the card data and its turtle together for the other game functions.
-    cardStats = [value, life_span, card_image, card, name]
+    cardStats = [value, life_span, card, name]
     return cardStats
 
 

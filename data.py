@@ -1,5 +1,4 @@
 import random
-import turtle as trtl
 import cardTemplate as cardT
 
 # Image files used by the game window and cards.
@@ -15,20 +14,14 @@ rockDesc = "rockDesc.gif"
 rabbitDesc = "rabbitDesc.gif"
 gamblerDesc = "gamblerDesc.gif"
 
-wn = trtl.Screen()
-
 # Cards that can be drawn from the deck.
 cardNames = ["thief", "rocket", "rabbit", "gambler", "val1", "val2", "val3", "val4", "val5"]
 specialCards = ["thief", "rocket", "rabbit", "gambler"]
-normalCards = ["val1", "val2", "val3", "val4", "val5"]
-playableCards = ["thief", "rocket", "rabbit", "gambler", "val1", "val2", "val3", "val4", "val5"]
 
 # --- Shared game data ---
 
 # Shared turn and player state.
 turnTaken = False
-playerTurn = 1
-turnCounter = 0
 descIndex = 0
 tutComplete = False
 gameStarted = False
@@ -43,10 +36,6 @@ p2Stack = 0
 
 currentPlayer = 1
 
-# Reserved card tracking values.
-currentCard = ""
-previousCard = ""
-
 # Starting positions for each player's draw pile.
 cardStackPositionP1 = (-200, -10)
 cardStackPositionP2 = (200, 200)
@@ -58,9 +47,6 @@ stackTurtleY = -40
 
 goalLinePositionP1 = (70, 400)
 goalLinePositionP2 = (-270, 400)
-
-name = 4
-turtle = [3]
 
 amountToWin = 15
 
@@ -81,24 +67,16 @@ def getCardStats(cardName):
         "cardVal5.gif",
     ]
 
-    if cardName not in namesOfCards:
-        print("not in list ", cardName)
-        return [0, 0, "cardVal1NoBg.gif"]
-
     index = namesOfCards.index(cardName)
     return [valueOfCards[index], lifeSpanOfCard, imageOfCards[index]]
 
 
 def cardAbility(card, drawCard, updateStatus): #passes drawcard as a paramete so we dont import mainscene
-    global p2Hand
-    global p1Hand
     global p1Stack
     global p2Stack
-    global currentPlayer
-    global specialCards
 
     # Apply the effect associated with a special card.
-    nameIndx = 4
+    nameIndx = 3
     if card[nameIndx] == "thief":
         # The thief takes 2 cards from the opponent's hand, unless a special card is drawn, in which case 3 cards are taken from the current player's hand.
         amountToTake = 2
@@ -109,11 +87,6 @@ def cardAbility(card, drawCard, updateStatus): #passes drawcard as a paramete so
         else:
             opposingHand = p1Hand
             currentHand = p2Hand
-
-        for i in currentHand:
-            print(i[nameIndx])
-        for i in opposingHand:
-            print(i[nameIndx])
 
         selectedCards = []
         # .copy makes it so we can edit cardsToCheck without changing the original list
@@ -132,7 +105,7 @@ def cardAbility(card, drawCard, updateStatus): #passes drawcard as a paramete so
             for selectedCard in selectedCards:
                 opposingHand.remove(selectedCard)
                 cardT.cardToHand(selectedCard)
-                selectedCard[3].showturtle()
+                selectedCard[2].showturtle()
             
         else:
             
@@ -147,18 +120,10 @@ def cardAbility(card, drawCard, updateStatus): #passes drawcard as a paramete so
             
             for selectedCard in selectedCards:
                 currentHand.remove(selectedCard)
-                selectedCard[3].hideturtle()
+                selectedCard[2].hideturtle()
                 opposingHand.append(selectedCard)
 
         cardT.fixCardStack()
-
-        print("player:", currentPlayer)
-        print("current hand:")
-        for i in currentHand:
-            print(i[nameIndx])
-        print("opponent hand:")
-        for i in opposingHand:
-            print(i[nameIndx])
 
         if specialCardFound:
             updateStatus("Thief card played, but tried to steal a special card! You lose 3 cards from your hand.")
@@ -202,7 +167,7 @@ def cardAbility(card, drawCard, updateStatus): #passes drawcard as a paramete so
 
         # get rid of old cards and hide them
         for oldCard in hand:
-            oldCard[3].hideturtle()
+            oldCard[2].hideturtle()
         hand.clear()            
 
         for i in range(handSize):
