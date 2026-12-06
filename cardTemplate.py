@@ -53,7 +53,6 @@ def createCard(name):
     card_image = card_stats[2]
 
     # Every card already in a hand gets one older, so no two cards ever share an age.
-    # Newer cards are drawn on top, so sorting by age keeps each card overlapping the one to its left.
     for oldCard in data.p1Hand:
         oldCard[1] += 1
 

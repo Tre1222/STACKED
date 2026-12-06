@@ -299,17 +299,13 @@ def changeTurn(x, y):
     if data.currentPlayer == 1:
         for card in data.p2Hand:
             card[2].hideturtle()
-            card[1] += 1
         for card in data.p1Hand:
             card[2].showturtle()
-            card[1] += 1
     elif data.currentPlayer == 2:
         for card in data.p2Hand:
             card[2].showturtle()
-            card[1] += 1
         for card in data.p1Hand:
             card[2].hideturtle()
-            card[1] += 1
 
     
 
