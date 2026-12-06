@@ -80,10 +80,24 @@ descTurtle.speed(0)
 descTurtle.penup()
 descTurtle.shape(data.howToPlay)
 
+# status turtle 
+statusTurtle = trtl.Turtle()
+statusTurtle.speed(0)
+statusTurtle.penup()
+statusTurtle.goto(-300, 400)
+statusTurtle.hideturtle()
+
+
 p1StackedBlocksData = []
 p2StackedBlocksData = []
 
 
+
+def updateStatus(message):
+    statusTurtle.clear()
+    statusTurtle.write(message, font=("Arial", 16, "normal"))
+
+updateStatus("Click the card to play it, then click the end turn button to switch players.")
 def makeRectangleBlock(turtle, width, height):
     turtle.fillcolor("white")
     turtle.setheading(0)
