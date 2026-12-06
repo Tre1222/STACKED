@@ -105,11 +105,16 @@ def updateStack():
         player1StackTurtle.goto(data.stackTurtlePositionP2, data.stackTurtleY)
         player2StackTurtle.goto(data.stackTurtlePositionP2 + 90, data.stackTurtleY)
 
+    # if the stack has a larger number (value gaining card was played) than it makes new blocks for the difference
+    # if the stack has a smaller number (value losing card was played) than it removes blocks from the list
+    # 
+
+    data.p1Stack = 0 if data.p1Stack < 0 else data.p1Stack
 
     if data.p1Stack > len(p1StackedBlocksData):
         for i in range(data.p1Stack - len(p1StackedBlocksData)):
             length = rnd.randint(50, 80)
-            width = rnd.randint(25, 40)
+            width = rnd.randint(15, 30)
             p1StackedBlocksData.append([length, width])
     else:
         for i in range(len(p1StackedBlocksData) - data.p1Stack):
@@ -122,10 +127,12 @@ def updateStack():
         makeRectangleBlock(player1StackTurtle, block[0], block[1])
     wn.tracer(1)
 
+    data.p2Stack = 0 if data.p2Stack < 0 else data.p2Stack
+
     if data.p2Stack > len(p2StackedBlocksData):
         for i in range(data.p2Stack - len(p2StackedBlocksData)):
             length = rnd.randint(50, 80)
-            width = rnd.randint(25, 40)
+            width = rnd.randint(15,30)
             p2StackedBlocksData.append([length, width])
     else:
         for i in range(len(p2StackedBlocksData) - data.p2Stack):
@@ -192,13 +199,17 @@ def changeTurn(x, y):
     if data.currentPlayer == 1:
         for card in data.p2Hand:
             card[3].hideturtle()
+            card[1] += 1
         for card in data.p1Hand:
             card[3].showturtle()
+            card[1] += 1
     elif data.currentPlayer == 2:
         for card in data.p2Hand:
             card[3].showturtle()
+            card[1] += 1
         for card in data.p1Hand:
             card[3].hideturtle()
+            card[1] += 1
     updateStack()
 
     # Let the next player take an action.
