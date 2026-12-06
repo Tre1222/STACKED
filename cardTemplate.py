@@ -52,6 +52,14 @@ def createCard(name):
     life_span = card_stats[1]
     card_image = card_stats[2]
 
+    # Every card already in a hand gets one older, so no two cards ever share an age.
+    # Newer cards are drawn on top, so sorting by age keeps each card overlapping the one to its left.
+    for oldCard in data.p1Hand:
+        oldCard[1] += 1
+
+    for oldCard in data.p2Hand:
+        oldCard[1] += 1
+    
     card = trtl.Turtle()
     card.speed(7)
     card.hideturtle()
