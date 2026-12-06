@@ -68,36 +68,113 @@ player1StackTurtle = trtl.Turtle()
 player1StackTurtle.speed(0)
 player1StackTurtle.penup()
 player1StackTurtle.goto(data.stackTurtlePositionP1, data.stackTurtleY)
+player1StackTurtle.hideturtle()
 
 player2StackTurtle = trtl.Turtle()
 player2StackTurtle.speed(0)
 player2StackTurtle.penup()
 player2StackTurtle.goto(data.stackTurtlePositionP1 + 40, data.stackTurtleY)
+player2StackTurtle.hideturtle()
 
-# create turtle for card description
-descTurtle = trtl.Turtle()
-descTurtle.speed(0)
-descTurtle.penup()
-descTurtle.shape(data.howToPlay)
+# create turtle for goal line
+goalLineTurtle = trtl.Turtle()
+goalLineTurtle.speed(0)
+goalLineTurtle.hideturtle()
 
 # status turtle 
 statusTurtle = trtl.Turtle()
 statusTurtle.speed(0)
 statusTurtle.penup()
-statusTurtle.goto(-300, 400)
+statusTurtle.goto(-400, -420)
 statusTurtle.hideturtle()
 
+# create turtle for card description
+
+
+hideScreenTurtle = trtl.Turtle()
+hideScreenTurtle.hideturtle()
+hideScreenTurtle.shapesize(300, 200)
+hideScreenTurtle.shape("square")
+
+TurnSwapIndicatior = trtl.Turtle()
+TurnSwapIndicatior.hideturtle()
+TurnSwapIndicatior.penup()
+TurnSwapIndicatior.pencolor("white")
+TurnSwapIndicatior.goto(-300, 0)
+
+timerTurtle = trtl.Turtle()
+timerTurtle.hideturtle()
+timerTurtle.penup()
+timerTurtle.speed(0)
+timerTurtle.goto(-400, 400)
+timerTurtle.speed(1)
+
+descTurtle = trtl.Turtle()
+descTurtle.speed(0)
+descTurtle.penup()
+descTurtle.shape(data.howToPlay)
 
 p1StackedBlocksData = []
 p2StackedBlocksData = []
 
+
+def drawGoalLine():
+    # Draw a red line to indicate the goal for the game.
+    goalLineTurtle.clear()
+    pos = data.goalLinePositionP1 if data.currentPlayer == 1 else data.goalLinePositionP2
+
+    wn.tracer(0)
+    goalLineTurtle.penup()
+    goalLineTurtle.goto(pos)
+    goalLineTurtle.pendown()
+    goalLineTurtle.pensize(5)
+    goalLineTurtle.pencolor("red")
+    goalLineTurtle.forward(180)
+    goalLineTurtle.forward(-110)
+    goalLineTurtle.write("Goal", font=("Arial", 16, "normal"))
+    wn.tracer(1)
+
+drawGoalLine()
+
+def Delay(amount):
+    timerTurtle.forward(330 * amount)
 
 
 def updateStatus(message):
     statusTurtle.clear()
     statusTurtle.write(message, font=("Arial", 16, "normal"))
 
-updateStatus("Click the card to play it, then click the end turn button to switch players.")
+def updateSwapIndicator(message):
+    TurnSwapIndicatior.clear()
+    if data.gameOver:
+        TurnSwapIndicatior.write("   " + message, font=("Arial", 48, "normal"))
+    else:
+        TurnSwapIndicatior.write("         loading...\n" +message, font=("Arial", 48, "normal"))
+
+
+def winScreen(winner):
+    hideScreenTurtle.showturtle()
+    updateSwapIndicator("Player " + str(winner) + " wins!")
+
+
+def checkWinner():
+
+    winner = None
+
+    if data.p1Stack >= data.amountToWin:
+        winner = 1
+    elif data.p2Stack >= data.amountToWin:
+        winner = 2
+
+    if winner is not None:
+        data.gameOver = True
+        winScreen(winner)
+        wn.mainloop()
+
+    
+    
+
+
 def makeRectangleBlock(turtle, width, height):
     turtle.fillcolor("white")
     turtle.setheading(0)
@@ -135,11 +212,13 @@ def updateStack():
         player1StackTurtle.goto(data.stackTurtlePositionP2, data.stackTurtleY)
         player2StackTurtle.goto(data.stackTurtlePositionP2 + 90, data.stackTurtleY)
 
+    # ensure that the stack value doesn't go below 0.
+    data.p1Stack = 0 if data.p1Stack < 0 else data.p1Stack
 
     if data.p1Stack > len(p1StackedBlocksData):
         for i in range(data.p1Stack - len(p1StackedBlocksData)):
             length = rnd.randint(50, 80)
-            width = rnd.randint(25, 40)
+            width = 30
             p1StackedBlocksData.append([length, width])
     else:
         for i in range(len(p1StackedBlocksData) - data.p1Stack):
@@ -152,10 +231,14 @@ def updateStack():
         makeRectangleBlock(player1StackTurtle, block[0], block[1])
     wn.tracer(1)
 
+    # Ensure that the stack value doesn't go below 0.
+    data.p2Stack = 0 if data.p2Stack < 0 else data.p2Stack
+
+
     if data.p2Stack > len(p2StackedBlocksData):
         for i in range(data.p2Stack - len(p2StackedBlocksData)):
             length = rnd.randint(50, 80)
-            width = rnd.randint(25, 40)
+            width = 30
             p2StackedBlocksData.append([length, width])
     else:
         for i in range(len(p2StackedBlocksData) - data.p2Stack):
@@ -192,14 +275,18 @@ def playCard(cardStats, x, y):
         data.p2Stack += cardStats[0]
 
     if cardStats[4] in data.specialCards:
-        data.cardAbility(cardStats, drawCard)
+        data.cardAbility(cardStats, drawCard, updateStatus) # pass drawcard and updateStatus as parameters to cardAbility so we don't have to import mainScene into data.py
 
     cardT.cardToStack(cardStats)
     cardT.fixCardStack()
     updateStack()
+    checkWinner()
 
 
 def changeTurn(x, y):
+    hideScreenTurtle.showturtle()
+    updateSwapIndicator("changing scene...")
+
     # Switch players, update the scene, and show the new player's hand.
     if data.playerTurn == 1:
         data.playerTurn = 2
@@ -211,7 +298,7 @@ def changeTurn(x, y):
         sceneTurtle.shape(data.bgPlay1)
         p1TurnIndicatorTurtle.showturtle()
         p2TurnIndicatorTurtle.hideturtle()
-    
+    updateSwapIndicator("changing hands...")
     # Switch which player's hand is active.
     if data.currentPlayer == 1:
         data.currentPlayer = 2
@@ -222,31 +309,43 @@ def changeTurn(x, y):
     if data.currentPlayer == 1:
         for card in data.p2Hand:
             card[3].hideturtle()
+            card[1] += 1
         for card in data.p1Hand:
             card[3].showturtle()
+            card[1] += 1
     elif data.currentPlayer == 2:
         for card in data.p2Hand:
             card[3].showturtle()
+            card[1] += 1
         for card in data.p1Hand:
             card[3].hideturtle()
+            card[1] += 1
+
+    
+
+    updateSwapIndicator("changing stacks...")
     updateStack()
+    updateSwapIndicator("changing goal line...")
+    drawGoalLine()
 
     # Let the next player take an action.
-    data.turnTaken = False
+    data.turnTaken = False 
+    statusTurtle.clear()
+
+    
+    TurnSwapIndicatior.clear()
+    hideScreenTurtle.hideturtle()
 
 
 # override=False makes it default to False if you don't pass it in.
-def drawCard(cardToDraw, override=False):
+def drawCard(cardToDraw):
     # Draw a card into the current player's hand.
-    # A player can only take one action during their turn.
-    if not override:
-        if data.turnTaken:
-            return
-        data.turnTaken = True
 
     # Add the card to the hand and connect its click to playCard.
     cardT.cardToHand(cardToDraw)
 
+
+    # Connect the card's click to playCard, allowing us to pass in cardToDraw as an argument to playCard.
     def handleCardClick(clickX, clickY):
         playCard(cardToDraw, clickX, clickY)
 
@@ -256,13 +355,13 @@ def drawCard(cardToDraw, override=False):
 def randomCard(x, y):
     if data.turnTaken:
         return
+    data.turnTaken = True
     cardName = rnd.choice(data.cardNames)
     cardToDraw = cardT.createCard(cardName)
     drawCard(cardToDraw)
 
 def nextDescription(x, y):
     # Show the next card description in the list.
-    data.descIndex += 1
     if data.descIndex <= len(data.descImgList) - 1:
         descTurtle.shape(data.descImgList[data.descIndex])
     else:
@@ -271,12 +370,17 @@ def nextDescription(x, y):
         wn.tracer(0)
         descTurtle.goto(1000, 1000)  # Move it offscreen so it doesn't block clicks on the cards.
         wn.tracer(1)
+    data.descIndex += 1
 
 def startGame():
-    for i in range(6):
+    for i in range(3):
         randomCard(0, 0)
         data.turnTaken = False
-        changeTurn(0, 0)
+    changeTurn(0, 0)
+    for i in range(3):
+        randomCard(0, 0)
+        data.turnTaken = False
+    changeTurn(0, 0)
 
 while True:
     if not data.tutComplete:

@@ -32,6 +32,7 @@ turnCounter = 0
 descIndex = 0
 tutComplete = False
 gameStarted = False
+gameOver = False
 
 descImgList = [thiefDesc, rockDesc, rabbitDesc, gamblerDesc]
 
@@ -55,9 +56,13 @@ stackTurtlePositionP1 = 200
 stackTurtlePositionP2 = -200
 stackTurtleY = -40
 
+goalLinePositionP1 = (70, 400)
+goalLinePositionP2 = (-270, 400)
+
 name = 4
 turtle = [3]
 
+amountToWin = 15
 
 def getCardStats(cardName):
     # Return a card's value, lifespan, and image file.
@@ -84,7 +89,7 @@ def getCardStats(cardName):
     return [valueOfCards[index], lifeSpanOfCard, imageOfCards[index]]
 
 
-def cardAbility(card, drawCard): #passes drawcard as a paramete so we dont import mainscene
+def cardAbility(card, drawCard, updateStatus): #passes drawcard as a paramete so we dont import mainscene
     global p2Hand
     global p1Hand
     global p1Stack
@@ -128,8 +133,9 @@ def cardAbility(card, drawCard): #passes drawcard as a paramete so we dont impor
                 opposingHand.remove(selectedCard)
                 cardT.cardToHand(selectedCard)
                 selectedCard[3].showturtle()
+            
         else:
-            print("Special card found, Taking 3 cards from current hand")
+            
             amountToTake = 3
             selectedCards = []
             cardsToGive = currentHand.copy()
@@ -137,7 +143,8 @@ def cardAbility(card, drawCard): #passes drawcard as a paramete so we dont impor
                 selectedCard = random.choice(cardsToGive)
                 cardsToGive.remove(selectedCard)
                 selectedCards.append(selectedCard)
-
+            
+            
             for selectedCard in selectedCards:
                 currentHand.remove(selectedCard)
                 selectedCard[3].hideturtle()
@@ -153,13 +160,19 @@ def cardAbility(card, drawCard): #passes drawcard as a paramete so we dont impor
         for i in opposingHand:
             print(i[nameIndx])
 
+        if specialCardFound:
+            updateStatus("Thief card played, but tried to steal a special card! You lose 3 cards from your hand.")
+        else:
+            updateStatus("Thief card played, you took 2 cards from your opponent's hand.")
+       
+
     elif card[nameIndx] == "rocket":
         # A rocket lowers opponent score by 3.
         if currentPlayer == 1:
             p2Stack -= 3
         else:
             p1Stack -= 3
-
+        updateStatus("Rocket card played, opponent loses 3 points.")
     elif card[nameIndx] == "rabbit":
         # If your opponent has more cards in hand than you, lower your score by 2; else increase by 6.
         if currentPlayer == 1:
@@ -168,14 +181,19 @@ def cardAbility(card, drawCard): #passes drawcard as a paramete so we dont impor
         else:
             opposingHand = p1Hand
             currentHand = p2Hand
-
+        #delta = change
         delta = -2 if len(opposingHand) > len(currentHand) else 6
         
         # makes sure nobody will have a negative stack
         if currentPlayer == 1:
-            p1Stack = 0 if p1Stack + delta < 0 else p1Stack + delta
+            p1Stack = 0 if p1Stack + delta < 0 else p1Stack + delta 
         else:
             p2Stack = 0 if p2Stack + delta < 0 else p2Stack + delta
+
+        if len(opposingHand) > len(currentHand):
+            updateStatus("Rabbit card played, opponent has more cards, you lose 2 points.")
+        else:
+            updateStatus("Rabbit card played, you have more cards, you gain 6 points.")
 
     elif card[nameIndx] == "gambler":
         # The gambler replaces every card in the current player's hand with a new random card.
@@ -190,4 +208,5 @@ def cardAbility(card, drawCard): #passes drawcard as a paramete so we dont impor
         for i in range(handSize):
             newCard = random.choice(cardNames)
             createdCard = cardT.createCard(newCard)
-            drawCard(createdCard, override=True)
+            drawCard(createdCard)
+        updateStatus("Gambler card played, your hand has been replaced with new cards!")
