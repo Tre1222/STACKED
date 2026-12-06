@@ -206,14 +206,23 @@ def updateStack():
     player2StackTurtle.clear()
 
     if data.playerTurn == 1:
-        player2StackTurtle.goto(data.stackTurtlePositionP1, data.stackTurtleY)
-        player1StackTurtle.goto(data.stackTurtlePositionP1 - 90, data.stackTurtleY)
+        stackPos = data.stackTurtlePositionP1
     else:
-        player1StackTurtle.goto(data.stackTurtlePositionP2, data.stackTurtleY)
-        player2StackTurtle.goto(data.stackTurtlePositionP2 + 90, data.stackTurtleY)
+        stackPos = data.stackTurtlePositionP2
+
+    player1StackTurtle.goto(stackPos, data.stackTurtleY)
+    player2StackTurtle.goto(stackPos + 90, data.stackTurtleY)
 
     # ensure that the stack value doesn't go below 0.
     data.p1Stack = 0 if data.p1Stack < 0 else data.p1Stack
+
+    # write the percentage of the stack relative to the amount needed to win under stack of each player
+    wn.tracer(0)
+    player1StackTurtle.clear()
+    player1StackTurtle.goto(stackPos-10, data.stackTurtleY-15)
+    player1StackTurtle.write(str(round(data.p1Stack/data.amountToWin * 100)) + "%", font=("Arial", 16, "normal"))
+    player1StackTurtle.goto(stackPos+10, data.stackTurtleY+15)
+    wn.tracer(1)
 
     if data.p1Stack > len(p1StackedBlocksData):
         for i in range(data.p1Stack - len(p1StackedBlocksData)):
@@ -234,6 +243,12 @@ def updateStack():
     # Ensure that the stack value doesn't go below 0.
     data.p2Stack = 0 if data.p2Stack < 0 else data.p2Stack
 
+    wn.tracer(0)
+    player2StackTurtle.clear()
+    player2StackTurtle.goto((stackPos+90)-10, data.stackTurtleY-15)
+    player2StackTurtle.write(str(round(data.p2Stack/data.amountToWin * 100)) + "%", font=("Arial", 16, "normal"))
+    player2StackTurtle.goto((stackPos+90)+10, data.stackTurtleY+15)
+    wn.tracer(1)
 
     if data.p2Stack > len(p2StackedBlocksData):
         for i in range(data.p2Stack - len(p2StackedBlocksData)):

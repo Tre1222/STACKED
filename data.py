@@ -52,8 +52,8 @@ cardStackPositionP1 = (-200, -10)
 cardStackPositionP2 = (200, 200)
 
 # Horizontal positions for the stack totals.
-stackTurtlePositionP1 = 200
-stackTurtlePositionP2 = -200
+stackTurtlePositionP1 = 110
+stackTurtlePositionP2 = -220
 stackTurtleY = -40
 
 goalLinePositionP1 = (70, 400)
