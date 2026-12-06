@@ -24,10 +24,16 @@ normalCards = ["val1", "val2", "val3", "val4", "val5"]
 playableCards = ["thief", "rocket", "rabbit", "gambler", "val1", "val2", "val3", "val4", "val5"]
 
 # --- Shared game data ---
+
 # Shared turn and player state.
 turnTaken = False
 playerTurn = 1
 turnCounter = 0
+descIndex = 0
+tutComplete = False
+gameStarted = False
+
+descImgList = [thiefDesc, rockDesc, rabbitDesc, gamblerDesc]
 
 p1Hand = []
 p2Hand = []
