@@ -408,5 +408,4 @@ while True:
         # Connect mouse and keyboard input to the game actions.
         endTurntle.onclick(changeTurn)
         sceneTurtle.onclick(randomCard)
-        wn.onkey(cardT.fixCardStack, "space")
         wn.listen()
