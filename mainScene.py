@@ -265,7 +265,7 @@ def updateStack():
     wn.tracer(1)
 
 
-def playCard(cardStats, x, y):
+def playCard(cardStats):
     # Play a clicked card if it is valid for the current turn.
     if data.turnTaken or cardStats[4] not in data.playableCards:
         return
@@ -362,7 +362,7 @@ def drawCard(cardToDraw):
 
     # Connect the card's click to playCard, allowing us to pass in cardToDraw as an argument to playCard.
     def handleCardClick(clickX, clickY):
-        playCard(cardToDraw, clickX, clickY)
+        playCard(cardToDraw)
 
     cardToDraw[3].onclick(handleCardClick)
 
