@@ -93,6 +93,17 @@ def makeRectangleBlock(turtle, width, height):
     turtle.penup()
 
 
+
+def checkWinner():
+    # Check if either player has won the game.
+    if data.p1Stack >= 2:
+        print("Player 1 wins!")
+        wn.bye()
+    elif data.p2Stack >= 2:
+        print("Player 2 wins!")
+        wn.bye()
+
+
 def updateStack():
     # Redraw both players' current stack totals.
     player1StackTurtle.clear()
@@ -166,6 +177,7 @@ def playCard(cardStats, x, y):
 
     cardT.cardToStack(cardStats)
     cardT.fixCardStack()
+    checkWinner()
     updateStack()
 
 

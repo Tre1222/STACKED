@@ -57,7 +57,6 @@ def getCardStats(cardName):
     # Return a card's value, lifespan, and image file.
     namesOfCards = ["thief", "rocket", "rabbit", "gambler", "val1", "val2", "val3", "val4", "val5"]
     valueOfCards = [0, 0, 0, 0, 1, 2, 3, 4, 5]
-    lifeSpanOfCards = [10, 9, 8, 7, 6, 5, 4, 3, 2]
     imageOfCards = [
         "cardTheif.gif",
         "cardRock.gif",
@@ -75,10 +74,10 @@ def getCardStats(cardName):
         return [0, 0, "cardVal1NoBg.gif"]
 
     index = namesOfCards.index(cardName)
-    return [valueOfCards[index], lifeSpanOfCards[index], imageOfCards[index]]
+    return [valueOfCards[index], imageOfCards[index]]
 
 
-def cardAbility(card, drawCard): #passes drawcard as a paramete so we dont import mainscene
+def cardAbility(card, drawCard): #passes drawcard as a parameter so we dont import mainscene
     global p2Hand
     global p1Hand
     global p1Stack
